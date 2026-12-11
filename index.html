@@ -8,10 +8,9 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;font-family:Tahoma,Arial;color:#172554}
-header{background:#172554;color:white;text-align:center;padding:30px 15px}
-header h1{font-size:23px}
+header{background:#172554;color:white;text-align:center;padding:25px 15px}
 main{max-width:600px;margin:25px auto;padding:15px}
-.card{background:white;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 3px 14px #0000000c}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:16px}
 .tabs{display:flex;gap:8px;margin-bottom:18px}
 button{font-family:inherit;border:0;border-radius:10px;padding:13px;cursor:pointer}
 .tab{flex:1;background:#e2e8f0}
@@ -47,8 +46,8 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <label>کلاس</label>
 <input id="studentClass" placeholder="مثلاً کلاس اول">
 <label>کد ورود</label>
-<input id="studentCode" placeholder="کد اختصاصی">
-<button class="primary" onclick="studentLogin()">ورود به آزمون</button>
+<input id="studentCode" type="password" placeholder="کد اختصاصی">
+<button class="primary" id="loginButton" onclick="studentLogin()">ورود به آزمون</button>
 <p id="studentMessage"><small>کد ورود را از مدیر سامانه دریافت کنید.</small></p>
 </div>
 </section>
@@ -56,18 +55,14 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <section id="teacher" class="panel">
 <div class="card">
 <h2>ورود معلم</h2>
-<input type="email" placeholder="ایمیل">
-<input type="password" placeholder="رمز عبور">
-<button class="primary" onclick="alert('اتصال ورود در حال راه‌اندازی است')">ورود</button>
+<p>اتصال پنل معلم در مرحله بعد راه‌اندازی می‌شود.</p>
 </div>
 </section>
 
 <section id="admin" class="panel">
 <div class="card">
 <h2>ورود مدیر</h2>
-<input type="email" placeholder="ایمیل مدیر">
-<input type="password" placeholder="رمز عبور">
-<button class="primary" onclick="alert('اتصال ورود در حال راه‌اندازی است')">ورود</button>
+<p>اتصال پنل مدیر در مرحله بعد راه‌اندازی می‌شود.</p>
 </div>
 </section>
 
@@ -81,15 +76,66 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </div>
 </main>
 <footer>سامانه آزمون آنلاین</footer>
+
 <script>
+const SUPABASE_URL = "https://ydcydwectbdwjgtmmihl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GKoT8xgltS3HAcB085rUPA_vYUNlywD";
+
 function show(id,btn){
-document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-btn.classList.add('active');
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ btn.classList.add('active');
 }
-function studentLogin(){
-document.getElementById('studentMessage').textContent='اتصال امن ورود در حال راه‌اندازی است.';
+
+async function studentLogin(){
+ const name=document.getElementById('studentName').value.trim();
+ const className=document.getElementById('studentClass').value.trim();
+ const code=document.getElementById('studentCode').value;
+ const message=document.getElementById('studentMessage');
+ const button=document.getElementById('loginButton');
+
+ if(name.length<2 || !className || code.length<6){
+  message.textContent='نام، کلاس و کد ورود را درست وارد کنید.';
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent='در حال بررسی...';
+ message.textContent='لطفاً صبر کنید.';
+
+ try{
+  const response=await fetch(
+   SUPABASE_URL+'/functions/v1/student-login',
+   {
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json',
+     'apikey':SUPABASE_KEY
+    },
+    body:JSON.stringify({
+     full_name:name,
+     class_name:className,
+     access_code:code
+    })
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok || !result.success){
+   throw new Error(result.error || 'ورود انجام نشد. اطلاعات را بررسی کنید.');
+  }
+
+  sessionStorage.setItem('student_session_token',result.token);
+  sessionStorage.setItem('student_session_expiry',result.expires_at);
+  message.textContent='ورود موفق بود. نشست دانش‌آموز ایجاد شد.';
+ }catch(error){
+  message.textContent='خطا: '+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent='ورود به آزمون';
+ }
 }
 </script>
 </body>
