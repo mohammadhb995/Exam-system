@@ -32,7 +32,11 @@ small{color:#64748b}
 .secondary{background:#e2e8f0;width:100%;margin:8px 0}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </style>
+
+<!-- ابتدا کتابخانه Supabase بارگذاری می‌شود -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 <header>
 <h1>سامانه آزمون آنلاین</h1>
@@ -87,8 +91,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <label>نام کلاس</label>
 <input id="className" placeholder="مثلاً کلاس اول">
 
-<p><small>برای هر دانش‌آموز نام و کد ورود اختصاصی وارد کن. می‌توانی چند نفر را قبل از ثبت اضافه کنی.</small></p>
-
+<p><small>برای هر دانش‌آموز نام و کد ورود اختصاصی وارد کن.</small></p>
 <div id="studentRows"></div>
 
 <button class="secondary" onclick="addStudentRow()">＋ افزودن دانش‌آموز</button>
@@ -118,7 +121,8 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <script>
 const SUPABASE_URL = "https://ydcydwectbdwjgtmmihl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GKoT8xgltS3HAcB085rUPA_vYUNlywD";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function show(id,btn){
  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
@@ -177,7 +181,6 @@ let rowNumber=0;
 
 function addStudentRow(){
  rowNumber++;
-
  const row=document.createElement('div');
  row.className='student-row';
 
@@ -231,7 +234,6 @@ async function saveStudents(){
  }
 
  const rows=[...document.querySelectorAll('.student-row')];
-
  const students=rows.map(row=>({
   full_name:row.querySelector('.student-fullname').value.trim(),
   access_code:row.querySelector('.student-accesscode').value.trim()
@@ -275,7 +277,6 @@ async function saveStudents(){
   );
 
   const result=await response.json();
-
   if(!response.ok) throw new Error(result.error || 'ثبت انجام نشد.');
 
   const successful=result.results.filter(r=>r.success).length;
@@ -340,7 +341,5 @@ async function studentLogin(){
  }
 }
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>
