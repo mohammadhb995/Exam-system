@@ -17,7 +17,7 @@ button{font-family:inherit;border:0;border-radius:9px;padding:13px;cursor:pointe
 .tab.active,.primary{background:#1d4ed8;color:white}
 .panel{display:none}
 .panel.active{display:block}
-input{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin:9px 0 15px;font-family:inherit}
+input,select{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin:9px 0 15px;font-family:inherit;background:white}
 .primary{width:100%}
 button:disabled{opacity:.5}
 label{font-size:14px}
@@ -30,14 +30,13 @@ small{color:#64748b}
 .row-title{display:flex;justify-content:space-between;align-items:center}
 .remove{background:#fee2e2;color:#991b1b;padding:8px 12px}
 .secondary{background:#e2e8f0;width:100%;margin:8px 0}
+hr{border:0;border-top:1px solid #e2e8f0;margin:20px 0}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </style>
-
-<!-- ابتدا کتابخانه Supabase بارگذاری می‌شود -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-
 <body>
+
 <header>
 <h1>سامانه آزمون آنلاین</h1>
 <p>آزمون‌های مدرسه، ساده و آنلاین</p>
@@ -84,14 +83,26 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </div>
 
 <div id="adminPanel" class="hidden">
+
 <p id="adminWelcome"></p>
+
+<hr>
+<h3>مدیریت کلاس‌ها</h3>
+<label>نام کلاس جدید</label>
+<input id="newClassName" placeholder="مثلاً دوم الف">
+<button class="primary" id="addClassButton" onclick="addClass()">افزودن کلاس جدید</button>
+<p id="classMessage" class="notice">برای شروع، نام کلاس جدید را وارد کن.</p>
+
 <hr>
 <h3>ثبت دستی دانش‌آموزان</h3>
 
-<label>نام کلاس</label>
-<input id="className" placeholder="مثلاً کلاس اول">
+<label>انتخاب کلاس</label>
+<select id="classSelect">
+<option value="">در حال دریافت کلاس‌ها...</option>
+</select>
 
-<p><small>برای هر دانش‌آموز نام و کد ورود اختصاصی وارد کن.</small></p>
+<p><small>کلاس موردنظر را انتخاب کن و مشخصات دانش‌آموزان را وارد کن.</small></p>
+
 <div id="studentRows"></div>
 
 <button class="secondary" onclick="addStudentRow()">＋ افزودن دانش‌آموز</button>
@@ -119,10 +130,9 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <footer>سامانه آزمون آنلاین</footer>
 
 <script>
-const SUPABASE_URL = "https://ydcydwectbdwjgtmmihl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_GKoT8xgltS3HAcB085rUPA_vYUNlywD";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://ydcydwectbdwjgtmmihl.supabase.co";
+const SUPABASE_KEY="sb_publishable_GKoT8xgltS3HAcB085rUPA_vYUNlywD";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function show(id,btn){
  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
@@ -160,10 +170,71 @@ async function adminLogin(){
   document.getElementById('adminWelcome').textContent=
    'خوش آمدید '+(profile.full_name || 'مدیر سامانه');
 
+  await loadClasses();
   if(!document.querySelector('.student-row')) addStudentRow();
   msg.textContent='';
  }catch(e){
   msg.textContent='خطا: '+(e.message || 'ورود انجام نشد');
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function loadClasses(selectedId){
+ const select=document.getElementById('classSelect');
+ select.innerHTML='<option value="">در حال دریافت...</option>';
+
+ const {data,error}=await db
+  .from('classes')
+  .select('id,name')
+  .order('name');
+
+ if(error){
+  select.innerHTML='<option value="">خطا در دریافت کلاس‌ها</option>';
+  document.getElementById('classMessage').textContent='خطا در دریافت کلاس‌ها: '+error.message;
+  return;
+ }
+
+ select.innerHTML='<option value="">یک کلاس انتخاب کن</option>';
+
+ (data || []).forEach(c=>{
+  const option=document.createElement('option');
+  option.value=c.id;
+  option.textContent=c.name;
+  select.appendChild(option);
+ });
+
+ if(selectedId){
+  select.value=selectedId;
+ }
+}
+
+async function addClass(){
+ const input=document.getElementById('newClassName');
+ const msg=document.getElementById('classMessage');
+ const btn=document.getElementById('addClassButton');
+ const name=input.value.trim();
+
+ if(name.length<2){
+  msg.textContent='نام کلاس را درست وارد کن.';
+  return;
+ }
+
+ btn.disabled=true;
+ msg.textContent='در حال ثبت کلاس...';
+
+ try{
+  const {data,error}=await db.rpc('create_class_by_admin',{
+   p_name:name
+  });
+
+  if(error) throw error;
+
+  await loadClasses(data);
+  input.value='';
+  msg.textContent='کلاس «'+name+'» با موفقیت اضافه شد.';
+ }catch(e){
+  msg.textContent='خطا در ثبت کلاس: '+e.message;
  }finally{
   btn.disabled=false;
  }
@@ -181,6 +252,7 @@ let rowNumber=0;
 
 function addStudentRow(){
  rowNumber++;
+
  const row=document.createElement('div');
  row.className='student-row';
 
@@ -226,10 +298,12 @@ function addStudentRow(){
 async function saveStudents(){
  const msg=document.getElementById('importMessage');
  const btn=document.getElementById('importButton');
- const className=document.getElementById('className').value.trim();
+ const select=document.getElementById('classSelect');
+ const selectedOption=select.options[select.selectedIndex];
+ const className=selectedOption ? selectedOption.textContent : '';
 
- if(!className){
-  msg.textContent='نام کلاس را وارد کن.';
+ if(!select.value){
+  msg.textContent='ابتدا یک کلاس انتخاب کن.';
   return;
  }
 
