@@ -19,12 +19,12 @@ button{font-family:inherit;border:0;border-radius:9px;padding:13px;cursor:pointe
 .panel.active{display:block}
 input,select{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin:9px 0 15px;font-family:inherit;background:white}
 .primary{width:100%}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 label{font-size:14px}
 p{line-height:2;overflow-wrap:anywhere}
 small{color:#64748b}
 .feature{background:#eff6ff;padding:12px;border-radius:10px;margin:9px 0}
-.hidden{display:none}
+.hidden{display:none!important}
 .notice{padding:12px;background:#eff6ff;border-radius:9px;margin-top:12px;line-height:2}
 .student-row{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0}
 .row-title{display:flex;justify-content:space-between;align-items:center}
@@ -44,9 +44,9 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 
 <main>
 <div class="tabs">
-<button class="tab active" onclick="show('student',this)">دانش‌آموز</button>
-<button class="tab" onclick="show('teacher',this)">معلم</button>
-<button class="tab" onclick="show('admin',this)">مدیر</button>
+<button type="button" class="tab active" onclick="show('student',this)">دانش‌آموز</button>
+<button type="button" class="tab" onclick="show('teacher',this)">معلم</button>
+<button type="button" class="tab" onclick="show('admin',this)">مدیر</button>
 </div>
 
 <section id="student" class="panel active">
@@ -58,7 +58,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <input id="studentClass" placeholder="مثلاً کلاس اول">
 <label>کد ورود</label>
 <input id="studentCode" type="password" placeholder="کد اختصاصی">
-<button class="primary" id="loginButton" onclick="studentLogin()">ورود به آزمون</button>
+<button type="button" class="primary" id="loginButton" onclick="studentLogin()">ورود به آزمون</button>
 <p id="studentMessage"><small>کد ورود را از مدیر دریافت کنید.</small></p>
 </div>
 </section>
@@ -76,26 +76,24 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 
 <div id="adminLogin">
 <label>ایمیل مدیر</label>
-<input id="adminEmail" type="email" placeholder="ایمیل حساب Supabase">
+<input id="adminEmail" type="email" autocomplete="username" placeholder="ایمیل حساب Supabase">
 <label>رمز عبور</label>
-<input id="adminPassword" type="password" placeholder="رمز عبور">
-<button class="primary" id="adminLoginButton" onclick="adminLogin()">ورود مدیر</button>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
+<button type="button" class="primary" id="adminLoginButton" onclick="adminLogin()">ورود مدیر</button>
 </div>
 
 <div id="adminPanel" class="hidden">
-
 <p id="adminWelcome"></p>
 
 <hr>
 <h3>مدیریت کلاس‌ها</h3>
 <label>نام کلاس جدید</label>
 <input id="newClassName" placeholder="مثلاً دوم الف">
-<button class="primary" id="addClassButton" onclick="addClass()">افزودن کلاس جدید</button>
+<button type="button" class="primary" id="addClassButton" onclick="addClass()">افزودن کلاس جدید</button>
 <p id="classMessage" class="notice">برای شروع، نام کلاس جدید را وارد کن.</p>
 
 <hr>
 <h3>ثبت دستی دانش‌آموزان</h3>
-
 <label>انتخاب کلاس</label>
 <select id="classSelect">
 <option value="">در حال دریافت کلاس‌ها...</option>
@@ -105,12 +103,12 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 
 <div id="studentRows"></div>
 
-<button class="secondary" onclick="addStudentRow()">＋ افزودن دانش‌آموز</button>
-<button class="primary" id="importButton" onclick="saveStudents()">ثبت همه دانش‌آموزان</button>
+<button type="button" class="secondary" onclick="addStudentRow()">＋ افزودن دانش‌آموز</button>
+<button type="button" class="primary" id="importButton" onclick="saveStudents()">ثبت همه دانش‌آموزان</button>
 
 <p id="importMessage" class="notice">هنوز دانش‌آموزی ثبت نشده است.</p>
 
-<button onclick="adminLogout()" style="background:#e2e8f0;width:100%;margin-top:12px">خروج از حساب مدیر</button>
+<button type="button" onclick="adminLogout()" style="background:#e2e8f0;width:100%;margin-top:12px">خروج از حساب مدیر</button>
 </div>
 
 <p id="adminMessage"></p>
@@ -147,6 +145,11 @@ async function adminLogin(){
  const msg=document.getElementById('adminMessage');
  const btn=document.getElementById('adminLoginButton');
 
+ if(!email || !password){
+  msg.textContent='ایمیل و رمز عبور را وارد کن.';
+  return;
+ }
+
  btn.disabled=true;
  msg.textContent='در حال بررسی...';
 
@@ -160,7 +163,7 @@ async function adminLogin(){
    .eq('id',data.user.id)
    .single();
 
-  if(profileError || profile.role!=='admin'){
+  if(profileError || profile?.role!=='admin'){
    await db.auth.signOut();
    throw new Error('این حساب دسترسی مدیر ندارد.');
   }
@@ -171,6 +174,7 @@ async function adminLogin(){
    'خوش آمدید '+(profile.full_name || 'مدیر سامانه');
 
   await loadClasses();
+
   if(!document.querySelector('.student-row')) addStudentRow();
   msg.textContent='';
  }catch(e){
@@ -192,7 +196,7 @@ async function loadClasses(selectedId){
  if(error){
   select.innerHTML='<option value="">خطا در دریافت کلاس‌ها</option>';
   document.getElementById('classMessage').textContent='خطا در دریافت کلاس‌ها: '+error.message;
-  return;
+  return false;
  }
 
  select.innerHTML='<option value="">یک کلاس انتخاب کن</option>';
@@ -207,6 +211,7 @@ async function loadClasses(selectedId){
  if(selectedId){
   select.value=selectedId;
  }
+ return true;
 }
 
 async function addClass(){
@@ -230,7 +235,9 @@ async function addClass(){
 
   if(error) throw error;
 
-  await loadClasses(data);
+  const loaded=await loadClasses(data);
+  if(!loaded) throw new Error('کلاس ثبت شد، اما دریافت فهرست کلاس‌ها ناموفق بود.');
+
   input.value='';
   msg.textContent='کلاس «'+name+'» با موفقیت اضافه شد.';
  }catch(e){
@@ -246,6 +253,7 @@ async function adminLogout(){
  document.getElementById('adminLogin').classList.remove('hidden');
  document.getElementById('adminPassword').value='';
  document.getElementById('adminMessage').textContent='از حساب خارج شدید.';
+ document.getElementById('studentRows').innerHTML='';
 }
 
 let rowNumber=0;
@@ -299,10 +307,9 @@ async function saveStudents(){
  const msg=document.getElementById('importMessage');
  const btn=document.getElementById('importButton');
  const select=document.getElementById('classSelect');
- const selectedOption=select.options[select.selectedIndex];
- const className=selectedOption ? selectedOption.textContent : '';
+ const classId=select.value;
 
- if(!select.value){
+ if(!classId){
   msg.textContent='ابتدا یک کلاس انتخاب کن.';
   return;
  }
@@ -332,9 +339,11 @@ async function saveStudents(){
  msg.textContent='در حال ثبت اطلاعات...';
 
  try{
-  const {data:sessionData}=await db.auth.getSession();
-  const token=sessionData.session?.access_token;
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
 
+  if(sessionError) throw sessionError;
+
+  const token=sessionData.session?.access_token;
   if(!token) throw new Error('نشست مدیر منقضی شده است. دوباره وارد شو.');
 
   const response=await fetch(
@@ -346,23 +355,27 @@ async function saveStudents(){
      'apikey':SUPABASE_KEY,
      'Authorization':'Bearer '+token
     },
-    body:JSON.stringify({class_name:className,students})
+    body:JSON.stringify({
+     class_id:classId,
+     students:students
+    })
    }
   );
 
   const result=await response.json();
+
   if(!response.ok) throw new Error(result.error || 'ثبت انجام نشد.');
+  if(!Array.isArray(result.results)) throw new Error(result.error || 'پاسخ سرور معتبر نیست.');
 
   const successful=result.results.filter(r=>r.success).length;
   const failed=result.results.length-successful;
 
   msg.textContent='ثبت تمام شد. موفق: '+successful+' نفر؛ ناموفق: '+failed+' نفر.';
 
-  if(successful>0){
-   rows.forEach((row,index)=>{
-    if(result.results[index]?.success) row.remove();
-   });
-  }
+  rows.forEach((row,index)=>{
+   if(result.results[index]?.success) row.remove();
+  });
+
  }catch(e){
   msg.textContent='خطا: '+(e.message || 'مشکل در ثبت اطلاعات');
  }finally{
