@@ -26,6 +26,10 @@ small{color:#64748b}
 .feature{background:#eff6ff;padding:12px;border-radius:10px;margin:9px 0}
 .hidden{display:none}
 .notice{padding:12px;background:#eff6ff;border-radius:9px;margin-top:12px;line-height:2}
+.student-row{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0}
+.row-title{display:flex;justify-content:space-between;align-items:center}
+.remove{background:#fee2e2;color:#991b1b;padding:8px 12px}
+.secondary{background:#e2e8f0;width:100%;margin:8px 0}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </style>
 </head>
@@ -66,6 +70,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <section id="admin" class="panel">
 <div class="card">
 <h2>ورود مدیر</h2>
+
 <div id="adminLogin">
 <label>ایمیل مدیر</label>
 <input id="adminEmail" type="email" placeholder="ایمیل حساب Supabase">
@@ -77,18 +82,23 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <div id="adminPanel" class="hidden">
 <p id="adminWelcome"></p>
 <hr>
-<h3>ثبت گروهی دانش‌آموزان</h3>
+<h3>ثبت دستی دانش‌آموزان</h3>
+
 <label>نام کلاس</label>
 <input id="className" placeholder="مثلاً کلاس اول">
 
-<label>فایل Excel دانش‌آموزان</label>
-<p><small>فایل باید دو ستون داشته باشد: نام و کد ورود. ردیف اول عنوان ستون‌ها باشد.</small></p>
-<input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+<p><small>برای هر دانش‌آموز نام و کد ورود اختصاصی وارد کن. می‌توانی چند نفر را قبل از ثبت اضافه کنی.</small></p>
 
-<button class="primary" id="importButton" onclick="importStudents()">ثبت دانش‌آموزان</button>
-<p id="importMessage" class="notice">پس از انتخاب فایل، دکمه ثبت را بزنید.</p>
+<div id="studentRows"></div>
+
+<button class="secondary" onclick="addStudentRow()">＋ افزودن دانش‌آموز</button>
+<button class="primary" id="importButton" onclick="saveStudents()">ثبت همه دانش‌آموزان</button>
+
+<p id="importMessage" class="notice">هنوز دانش‌آموزی ثبت نشده است.</p>
+
 <button onclick="adminLogout()" style="background:#e2e8f0;width:100%;margin-top:12px">خروج از حساب مدیر</button>
 </div>
+
 <p id="adminMessage"></p>
 </div>
 </section>
@@ -99,14 +109,12 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <div class="feature">⏱️ زمان‌بندی آزمون</div>
 <div class="feature">🖼️ بارگذاری تصویر سؤال و پاسخ</div>
 <div class="feature">📊 مشاهده نمرات و نتایج</div>
-<div class="feature">📁 ورود گروهی دانش‌آموزان</div>
+<div class="feature">👨‍🎓 ثبت دستی دانش‌آموزان</div>
 </div>
 </main>
 
 <footer>سامانه آزمون آنلاین</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const SUPABASE_URL = "https://ydcydwectbdwjgtmmihl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GKoT8xgltS3HAcB085rUPA_vYUNlywD";
@@ -147,6 +155,8 @@ async function adminLogin(){
   document.getElementById('adminPanel').classList.remove('hidden');
   document.getElementById('adminWelcome').textContent=
    'خوش آمدید '+(profile.full_name || 'مدیر سامانه');
+
+  if(!document.querySelector('.student-row')) addStudentRow();
   msg.textContent='';
  }catch(e){
   msg.textContent='خطا: '+(e.message || 'ورود انجام نشد');
@@ -163,61 +173,121 @@ async function adminLogout(){
  document.getElementById('adminMessage').textContent='از حساب خارج شدید.';
 }
 
-async function importStudents(){
+let rowNumber=0;
+
+function addStudentRow(){
+ rowNumber++;
+
+ const row=document.createElement('div');
+ row.className='student-row';
+
+ const title=document.createElement('div');
+ title.className='row-title';
+
+ const heading=document.createElement('strong');
+ heading.textContent='دانش‌آموز '+rowNumber;
+
+ const remove=document.createElement('button');
+ remove.type='button';
+ remove.className='remove';
+ remove.textContent='حذف';
+ remove.onclick=()=>row.remove();
+
+ title.appendChild(heading);
+ title.appendChild(remove);
+
+ const nameLabel=document.createElement('label');
+ nameLabel.textContent='نام و نام خانوادگی';
+
+ const name=document.createElement('input');
+ name.className='student-fullname';
+ name.placeholder='مثلاً علی رضایی';
+
+ const codeLabel=document.createElement('label');
+ codeLabel.textContent='کد ورود اختصاصی';
+
+ const code=document.createElement('input');
+ code.className='student-accesscode';
+ code.placeholder='حداقل ۶ کاراکتر';
+ code.autocomplete='off';
+
+ row.appendChild(title);
+ row.appendChild(nameLabel);
+ row.appendChild(name);
+ row.appendChild(codeLabel);
+ row.appendChild(code);
+
+ document.getElementById('studentRows').appendChild(row);
+}
+
+async function saveStudents(){
  const msg=document.getElementById('importMessage');
  const btn=document.getElementById('importButton');
  const className=document.getElementById('className').value.trim();
- const file=document.getElementById('excelFile').files[0];
 
- if(!className || !file){
-  msg.textContent='نام کلاس و فایل Excel را وارد کنید.';
+ if(!className){
+  msg.textContent='نام کلاس را وارد کن.';
+  return;
+ }
+
+ const rows=[...document.querySelectorAll('.student-row')];
+
+ const students=rows.map(row=>({
+  full_name:row.querySelector('.student-fullname').value.trim(),
+  access_code:row.querySelector('.student-accesscode').value.trim()
+ }));
+
+ if(!students.length){
+  msg.textContent='حداقل یک دانش‌آموز اضافه کن.';
+  return;
+ }
+
+ if(students.some(s=>s.full_name.length<2 || s.access_code.length<6)){
+  msg.textContent='نام همه دانش‌آموزان و کدهای حداقل ۶ کاراکتری را کامل کن.';
+  return;
+ }
+
+ if(students.length>200){
+  msg.textContent='حداکثر ۲۰۰ دانش‌آموز در هر بار ثبت مجاز است.';
   return;
  }
 
  btn.disabled=true;
- msg.textContent='در حال خواندن فایل...';
+ msg.textContent='در حال ثبت اطلاعات...';
 
  try{
   const {data:sessionData}=await db.auth.getSession();
   const token=sessionData.session?.access_token;
-  if(!token) throw new Error('دوباره وارد حساب مدیر شوید.');
 
-  const buffer=await file.arrayBuffer();
-  const workbook=XLSX.read(buffer,{type:'array'});
-  const sheet=workbook.Sheets[workbook.SheetNames[0]];
-  const rows=XLSX.utils.sheet_to_json(sheet,{defval:''});
+  if(!token) throw new Error('نشست مدیر منقضی شده است. دوباره وارد شو.');
 
-  if(!rows.length) throw new Error('فایل خالی است.');
-
-  const students=rows.map(row=>{
-   const keys=Object.keys(row);
-   const nameKey=keys.find(k=>['نام','نام و نام خانوادگی','نام کامل','full_name'].includes(k.trim().toLowerCase()));
-   const codeKey=keys.find(k=>['کد ورود','کد اختصاصی','کد','access_code'].includes(k.trim().toLowerCase()));
-   if(!nameKey || !codeKey) throw new Error('ستون‌های نام و کد ورود در فایل پیدا نشد.');
-   return {
-    full_name:String(row[nameKey]).trim(),
-    access_code:String(row[codeKey]).trim()
-   };
-  });
-
-  if(students.length>200) throw new Error('حداکثر ۲۰۰ دانش‌آموز در هر بار ثبت مجاز است.');
-
-  msg.textContent='در حال ارسال '+students.length+' دانش‌آموز...';
-
-  const response=await fetch(SUPABASE_URL+'/functions/v1/admin-create-students',{
-   method:'POST',
-   headers:{
-    'Content-Type':'application/json',
-    'apikey':SUPABASE_KEY,
-    'Authorization':'Bearer '+token
-   },
-   body:JSON.stringify({class_name:className,students})
-  });
+  const response=await fetch(
+   SUPABASE_URL+'/functions/v1/admin-create-students',
+   {
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json',
+     'apikey':SUPABASE_KEY,
+     'Authorization':'Bearer '+token
+    },
+    body:JSON.stringify({class_name:className,students})
+   }
+  );
 
   const result=await response.json();
+
   if(!response.ok) throw new Error(result.error || 'ثبت انجام نشد.');
 
-  msg.textContent='ثبت تمام شد. تعداد موفق: '+result.created+' از '+students.length;
+  const successful=result.results.filter(r=>r.success).length;
+  const failed=result.results.length-successful;
+
+  msg.textContent='ثبت تمام شد. موفق: '+successful+' نفر؛ ناموفق: '+failed+' نفر.';
+
+  if(successful>0){
+   rows.forEach((row,index)=>{
+    if(result.results[index]?.success) row.remove();
+   });
+  }
  }catch(e){
   msg.textContent='خطا: '+(e.message || 'مشکل در ثبت اطلاعات');
  }finally{
@@ -243,12 +313,22 @@ async function studentLogin(){
  try{
   const response=await fetch(SUPABASE_URL+'/functions/v1/student-login',{
    method:'POST',
-   headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-   body:JSON.stringify({full_name:name,class_name:className,access_code:code})
+   headers:{
+    'Content-Type':'application/json',
+    'apikey':SUPABASE_KEY
+   },
+   body:JSON.stringify({
+    full_name:name,
+    class_name:className,
+    access_code:code
+   })
   });
 
   const result=await response.json();
-  if(!response.ok || !result.success) throw new Error(result.error || 'ورود انجام نشد.');
+
+  if(!response.ok || !result.success){
+   throw new Error(result.error || 'ورود انجام نشد.');
+  }
 
   sessionStorage.setItem('student_session_token',result.token);
   sessionStorage.setItem('student_session_expiry',result.expires_at);
@@ -260,5 +340,7 @@ async function studentLogin(){
  }
 }
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
 </html>
