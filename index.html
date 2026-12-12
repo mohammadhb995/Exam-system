@@ -5,11 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سامانه آزمون آنلاین</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;font-family:Tahoma,Arial;color:#172554}
 header{background:#172554;color:white;text-align:center;padding:22px}
-main{max-width:750px;margin:22px auto;padding:14px}
+main{max-width:900px;margin:22px auto;padding:14px}
 .card{background:white;border-radius:15px;padding:20px;margin-bottom:16px}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
 button{font-family:inherit;border:0;border-radius:9px;padding:13px;cursor:pointer}
@@ -32,20 +33,40 @@ small{color:#64748b}
 .secondary{background:#e2e8f0;width:100%;margin:8px 0}
 .success{background:#dcfce7;color:#166534}
 .danger{background:#fee2e2;color:#991b1b}
-.small-btn{padding:9px 12px;margin:4px}
+.small-btn{padding:8px 10px;margin:3px;font-size:12px}
 .student-actions{display:flex;gap:7px;flex-wrap:wrap}
 .student-actions button{flex:1}
-.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#dcfce7;color:#166534}
+.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#dcfce7;color:#166534;white-space:nowrap}
 .status.off{background:#fee2e2;color:#991b1b}
 hr{border:0;border-top:1px solid #e2e8f0;margin:20px 0}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
- <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
-</head>
-<body>
 
+/* جدول دانش‌آموزان */
+.class-table-card{border:1px solid #cbd5e1;border-radius:12px;margin:14px 0;overflow:hidden;background:#fff}
+.class-table-title{background:#eff6ff;padding:12px 14px;font-weight:bold;display:flex;justify-content:space-between;gap:8px}
+.table-wrap{overflow-x:auto}
+.students-table{width:100%;border-collapse:collapse;min-width:570px}
+.students-table th,.students-table td{border-bottom:1px solid #e2e8f0;padding:9px 7px;text-align:center;font-size:13px}
+.students-table th{background:#f8fafc}
+.students-table input,.students-table select{margin:0;padding:8px;min-width:100px;font-size:12px}
+.students-table .name-cell{min-width:140px}
+.table-actions{min-width:145px}
+.empty-list{padding:18px;text-align:center;color:#64748b}
+
+@media(max-width:600px){
+ main{padding:9px}
+ .card{padding:13px}
+ .students-table th,.students-table td{padding:7px 5px}
+ .student-actions button{font-size:12px;padding:10px 6px}
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head>
+
+<body>
 <header>
 <h1>سامانه آزمون آنلاین</h1>
 <p>آزمون‌های مدرسه، ساده و آنلاین</p>
@@ -114,12 +135,13 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 
 <p id="studentCount" class="notice">برای نمایش فهرست، دکمه دریافت دانش‌آموزان را بزن.</p>
 <div id="studentList"></div>
- <div class="student-actions">
+
+<div class="student-actions">
 <button type="button" onclick="exportExcel()">دریافت Excel</button>
 <button type="button" onclick="exportWord()">دریافت Word</button>
 <button type="button" onclick="exportPDF()">دریافت PDF</button>
 <button type="button" onclick="printStudents()">چاپ مستقیم</button>
- </div>
+</div>
 
 <button type="button" class="secondary" id="refreshStudentsButton" onclick="loadStudents()">بروزرسانی فهرست دانش‌آموزان</button>
 
@@ -316,6 +338,7 @@ async function loadStudents(){
  }
 }
 
+/* نمایش جدول جداگانه برای هر کلاس */
 function renderStudents(){
  const list=document.getElementById('studentList');
  const count=document.getElementById('studentCount');
@@ -329,64 +352,122 @@ function renderStudents(){
  });
 
  count.textContent='تعداد کل: '+studentsCache.length+' نفر | نتیجه جست‌وجو: '+filtered.length+' نفر';
-
  list.innerHTML='';
 
  if(!filtered.length){
-  list.textContent='دانش‌آموزی با این مشخصات پیدا نشد.';
+  list.innerHTML='<div class="empty-list">دانش‌آموزی با این مشخصات پیدا نشد.</div>';
   return;
  }
 
+ const grouped={};
+
  filtered.forEach(student=>{
+  const classInfo=classesCache.find(c=>c.id===student.class_id);
+  const className=classInfo ? classInfo.name : 'کلاس نامشخص';
+
+  if(!grouped[className]) grouped[className]=[];
+  grouped[className].push(student);
+ });
+
+ Object.keys(grouped).sort().forEach(className=>{
+  const students=grouped[className];
+
   const card=document.createElement('div');
-  card.className='managed-student';
+  card.className='class-table-card';
 
-  const title=document.createElement('div');
-  title.className='row-title';
+  const heading=document.createElement('div');
+  heading.className='class-table-title';
 
-  const name=document.createElement('strong');
-  name.textContent=student.full_name;
+  const title=document.createElement('span');
+  title.textContent='کلاس: '+className;
 
-  const status=document.createElement('span');
-  status.className='status'+(student.is_active?'':' off');
-  status.textContent=student.is_active?'فعال':'غیرفعال';
+  const total=document.createElement('span');
+  total.textContent=students.length+' دانش‌آموز';
 
-  title.append(name,status);
-  card.appendChild(title);
+  heading.append(title,total);
+  card.appendChild(heading);
 
-  const className=classesCache.find(c=>c.id===student.class_id)?.name || 'کلاس نامشخص';
-  const info=document.createElement('p');
-  info.textContent='کلاس: '+className;
-  card.appendChild(info);
+  const wrap=document.createElement('div');
+  wrap.className='table-wrap';
 
-  const editName=document.createElement('input');
-  editName.value=student.full_name;
-  editName.placeholder='نام دانش‌آموز';
+  const table=document.createElement('table');
+  table.className='students-table';
 
-  const editClass=document.createElement('select');
-  classesCache.forEach(c=>{
-   const option=document.createElement('option');
-   option.value=c.id;
-   option.textContent=c.name;
-   if(c.id===student.class_id) option.selected=true;
-   editClass.appendChild(option);
+  const thead=document.createElement('thead');
+  const headRow=document.createElement('tr');
+
+  ['ردیف','نام دانش‌آموز','وضعیت','کلاس','عملیات'].forEach(text=>{
+   const th=document.createElement('th');
+   th.textContent=text;
+   headRow.appendChild(th);
   });
 
-  const actions=document.createElement('div');
-  actions.className='student-actions';
+  thead.appendChild(headRow);
+  table.appendChild(thead);
 
-  const save=document.createElement('button');
-  save.className='primary small-btn';
-  save.textContent='ذخیره ویرایش';
-  save.onclick=()=>updateStudent(student.id,editName.value,editClass.value,save);
+  const tbody=document.createElement('tbody');
 
-  const toggle=document.createElement('button');
-  toggle.className='small-btn '+(student.is_active?'danger':'success');
-  toggle.textContent=student.is_active?'غیرفعال‌کردن':'فعال‌کردن';
-  toggle.onclick=()=>toggleStudent(student.id,!student.is_active,toggle);
+  students.forEach((student,index)=>{
+   const tr=document.createElement('tr');
 
-  actions.append(save,toggle);
-  card.append(editName,editClass,actions);
+   const number=document.createElement('td');
+   number.textContent=String(index+1);
+   tr.appendChild(number);
+
+   const nameCell=document.createElement('td');
+   nameCell.className='name-cell';
+
+   const editName=document.createElement('input');
+   editName.value=student.full_name;
+   editName.setAttribute('aria-label','نام دانش‌آموز');
+   nameCell.appendChild(editName);
+   tr.appendChild(nameCell);
+
+   const statusCell=document.createElement('td');
+   const status=document.createElement('span');
+   status.className='status'+(student.is_active?'':' off');
+   status.textContent=student.is_active?'فعال':'غیرفعال';
+   statusCell.appendChild(status);
+   tr.appendChild(statusCell);
+
+   const classCell=document.createElement('td');
+   const editClass=document.createElement('select');
+
+   classesCache.forEach(c=>{
+    const option=document.createElement('option');
+    option.value=c.id;
+    option.textContent=c.name;
+    if(c.id===student.class_id) option.selected=true;
+    editClass.appendChild(option);
+   });
+
+   classCell.appendChild(editClass);
+   tr.appendChild(classCell);
+
+   const actionCell=document.createElement('td');
+   actionCell.className='table-actions';
+
+   const save=document.createElement('button');
+   save.type='button';
+   save.className='primary small-btn';
+   save.textContent='ذخیره';
+   save.onclick=()=>updateStudent(student.id,editName.value,editClass.value,save);
+
+   const toggle=document.createElement('button');
+   toggle.type='button';
+   toggle.className='small-btn '+(student.is_active?'danger':'success');
+   toggle.textContent=student.is_active?'غیرفعال‌کردن':'فعال‌کردن';
+   toggle.onclick=()=>toggleStudent(student.id,!student.is_active,toggle);
+
+   actionCell.append(save,toggle);
+   tr.appendChild(actionCell);
+
+   tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  card.appendChild(wrap);
   list.appendChild(card);
  });
 }
@@ -423,7 +504,7 @@ async function updateStudent(id,name,classId,button){
   alert('خطا در ویرایش: '+e.message);
  }finally{
   button.disabled=false;
-  button.textContent='ذخیره ویرایش';
+  button.textContent='ذخیره';
  }
 }
 
@@ -622,7 +703,8 @@ async function studentLogin(){
   button.disabled=false;
  }
 }
- function groupedStudents(){
+
+function groupedStudents(){
  const groups={};
 
  studentsCache.forEach(s=>{
@@ -678,7 +760,6 @@ function exportExcel(){
 
  XLSX.writeFile(wb,'فهرست-دانش‌آموزان.xlsx');
 }
-
 
 async function exportWord(){
  if(!studentsCache.length){
@@ -752,7 +833,6 @@ async function exportWord(){
   alert('خطا در ساخت Word: '+e.message);
  }
 }
-
 
 function exportPDF(){
  if(!studentsCache.length){
