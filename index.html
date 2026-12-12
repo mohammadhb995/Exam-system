@@ -41,6 +41,7 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:20px 0}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -112,6 +113,12 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 
 <p id="studentCount" class="notice">برای نمایش فهرست، دکمه دریافت دانش‌آموزان را بزن.</p>
 <div id="studentList"></div>
+ <div class="student-actions">
+<button type="button" onclick="exportExcel()">دریافت Excel</button>
+<button type="button" onclick="exportWord()">دریافت Word</button>
+<button type="button" onclick="exportPDF()">دریافت PDF</button>
+<button type="button" onclick="printStudents()">چاپ مستقیم</button>
+ </div>
 
 <button type="button" class="secondary" id="refreshStudentsButton" onclick="loadStudents()">بروزرسانی فهرست دانش‌آموزان</button>
 
@@ -613,6 +620,180 @@ async function studentLogin(){
  }finally{
   button.disabled=false;
  }
+}
+ function groupedStudents(){
+ const groups={};
+
+ studentsCache.forEach(s=>{
+  const c=classesCache.find(x=>x.id===s.class_id);
+  const name=c?c.name:'کلاس نامشخص';
+
+  if(!groups[name]) groups[name]=[];
+
+  groups[name].push({
+   name:s.full_name,
+   status:s.is_active?'فعال':'غیرفعال'
+  });
+ });
+
+ return groups;
+}
+
+function exportExcel(){
+ if(!studentsCache.length){
+  alert('فهرست دانش‌آموزان خالی است.');
+  return;
+ }
+
+ if(typeof XLSX==='undefined'){
+  alert('کتابخانه Excel بارگذاری نشده است. اینترنت را بررسی کن.');
+  return;
+ }
+
+ const wb=XLSX.utils.book_new();
+ const groups=groupedStudents();
+
+ Object.keys(groups).sort().forEach(className=>{
+  const rows=[
+   ['نام دانش‌آموز','وضعیت'],
+   ...groups[className].map(s=>[s.name,s.status])
+  ];
+
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:30},{wch:15}];
+
+  let sheetName=className.replace(/[\\/?*[\]:]/g,' ').slice(0,31);
+  if(!sheetName) sheetName='کلاس';
+
+  let original=sheetName;
+  let n=1;
+  while(wb.SheetNames.includes(sheetName)){
+   const suffix=' '+n++;
+   sheetName=original.slice(0,31-suffix.length)+suffix;
+  }
+
+  XLSX.utils.book_append_sheet(wb,ws,sheetName);
+ });
+
+ XLSX.writeFile(wb,'فهرست-دانش‌آموزان.xlsx');
+}
+
+function exportWord(){
+ if(!studentsCache.length){
+  alert('فهرست دانش‌آموزان خالی است.');
+  return;
+ }
+
+ const groups=groupedStudents();
+ let html=`<!DOCTYPE html>
+ <html lang="fa" dir="rtl">
+ <head><meta charset="UTF-8">
+ <style>
+ body{font-family:Tahoma;direction:rtl}
+ h2{text-align:center}
+ h3{margin-top:30px}
+ table{width:100%;border-collapse:collapse;margin-bottom:25px}
+ th,td{border:1px solid #555;padding:8px;text-align:center}
+ th{background:#e5e7eb}
+ </style></head><body>
+ <h2>فهرست دانش‌آموزان مدرسه</h2>`;
+
+ Object.keys(groups).sort().forEach(className=>{
+  html+=`<h3>کلاس: ${escapeExport(className)}</h3>
+  <table><tr><th>ردیف</th><th>نام دانش‌آموز</th><th>وضعیت</th></tr>`;
+
+  groups[className].forEach((s,i)=>{
+   html+=`<tr><td>${i+1}</td>
+   <td>${escapeExport(s.name)}</td>
+   <td>${escapeExport(s.status)}</td></tr>`;
+  });
+
+  html+='</table>';
+ });
+
+ html+='</body></html>';
+
+ const blob=new Blob(['\ufeff',html],{
+  type:'application/msword;charset=utf-8'
+ });
+
+ downloadBlob(blob,'فهرست-دانش‌آموزان.doc');
+}
+
+function exportPDF(){
+ if(!studentsCache.length){
+  alert('فهرست دانش‌آموزان خالی است.');
+  return;
+ }
+
+ const groups=groupedStudents();
+ let html=`<!DOCTYPE html>
+ <html lang="fa" dir="rtl">
+ <head><meta charset="UTF-8">
+ <title>فهرست دانش‌آموزان</title>
+ <style>
+ body{font-family:Tahoma,Arial;direction:rtl;color:#111}
+ h2{text-align:center}
+ h3{margin-top:25px}
+ table{width:100%;border-collapse:collapse;margin-bottom:25px}
+ th,td{border:1px solid #555;padding:8px;text-align:center}
+ th{background:#eee}
+ @page{size:A4;margin:15mm}
+ @media print{h3{break-after:avoid}tr{break-inside:avoid}}
+ </style></head><body>
+ <h2>فهرست دانش‌آموزان مدرسه</h2>`;
+
+ Object.keys(groups).sort().forEach(className=>{
+  html+=`<h3>کلاس: ${escapeExport(className)}</h3>
+  <table><tr><th>ردیف</th><th>نام دانش‌آموز</th><th>وضعیت</th></tr>`;
+
+  groups[className].forEach((s,i)=>{
+   html+=`<tr><td>${i+1}</td>
+   <td>${escapeExport(s.name)}</td>
+   <td>${escapeExport(s.status)}</td></tr>`;
+  });
+
+  html+='</table>';
+ });
+
+ html+='</body></html>';
+
+ const w=window.open('','_blank');
+
+ if(!w){
+  alert('مرورگر اجازه بازشدن پنجره چاپ را نداده است.');
+  return;
+ }
+
+ w.document.open();
+ w.document.write(html);
+ w.document.close();
+ w.onload=()=>w.print();
+}
+
+function printStudents(){
+ exportPDF();
+}
+
+function escapeExport(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[ch]));
+}
+
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 </script>
 </body>
