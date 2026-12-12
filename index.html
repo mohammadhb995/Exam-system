@@ -36,33 +36,11 @@ td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:right;font-size:13p
 .table-wrap{overflow:auto}
 .status{font-size:12px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
-.mc-option{
-  border:1px solid #e2e8f0;
-  border-radius:10px;
-  padding:12px;
-  margin:12px 0;
-  background:#f8fafc;
-}
+.mc-option{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:12px 0;background:#f8fafc}
 .mc-option input.optBody{margin:8px 0 12px}
-.mc-option .correct-label{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:9px;
-  margin:0;
-  background:#eff6ff;
-  border-radius:8px;
-}
-.mc-option .correct-label input{
-  display:inline-block;
-  width:auto;
-  margin:0;
-}
-@media(max-width:600px){
- main{padding:8px}
- .card{padding:12px}
- .tabs button{padding:10px 5px;font-size:12px}
-}
+.mc-option .correct-label{display:flex;align-items:center;gap:9px;padding:9px;margin:0;background:#eff6ff;border-radius:8px}
+.mc-option .correct-label input{display:inline-block;width:auto;margin:0}
+@media(max-width:600px){main{padding:8px}.card{padding:12px}.tabs button{padding:10px 5px;font-size:12px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
@@ -76,7 +54,6 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <button class="tab" onclick="showPanel('teacher',this)">معلم</button>
 <button class="tab" onclick="showPanel('admin',this)">مدیر</button>
 </div>
-
 <section id="student" class="panel active">
 <div class="card">
 <h2>ورود دانش‌آموز</h2>
@@ -87,7 +64,6 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <p id="studentMessage" class="notice">کد ورود را از مدیر دریافت کنید.</p>
 </div>
 </section>
-
 <section id="teacher" class="panel">
 <div class="card">
 <h2>ورود معلم</h2>
@@ -97,14 +73,12 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <button class="primary" id="teacherLoginBtn" onclick="teacherLogin()">ورود به پنل معلم</button>
 </div>
 <div id="teacherPanel" class="hidden">
-<h3 id="teacherWelcome"></h3>
-<div id="teacherExamArea"></div>
+<h3 id="teacherWelcome"></h3><div id="teacherExamArea"></div>
 <button class="secondary" onclick="teacherLogout()">خروج از حساب معلم</button>
 </div>
 <p id="teacherMessage"></p>
 </div>
 </section>
-
 <section id="admin" class="panel">
 <div class="card">
 <h2>ورود مدیر</h2>
@@ -114,8 +88,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <button class="primary" id="adminLoginBtn" onclick="adminLogin()">ورود مدیر</button>
 </div>
 <div id="adminPanel" class="hidden">
-<p id="adminWelcome"></p>
-<div id="adminExamArea"></div>
+<p id="adminWelcome"></p><div id="adminExamArea"></div>
 <hr><h3>مدیریت معلمان</h3>
 <label>نام و نام خانوادگی معلم</label><input id="newTeacherName" placeholder="نام کامل معلم">
 <label>نام کاربری معلم</label><input id="newTeacherUsername" placeholder="مثلاً ali.teacher">
@@ -124,19 +97,15 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <button class="primary" id="createTeacherBtn" onclick="createTeacher()">ساخت حساب معلم</button>
 <p id="teacherCreateMessage" class="notice"></p>
 <button class="secondary" onclick="loadTeachers()">بروزرسانی فهرست معلمان</button><div id="teacherList"></div>
-
 <hr><h3>مدیریت کلاس‌ها</h3>
 <label>نام کلاس جدید</label><input id="newClassName" placeholder="مثلاً دوم الف">
 <button class="primary" onclick="addClass()">افزودن کلاس</button><p id="classMessage" class="notice"></p>
-
 <hr><h3>مدیریت دانش‌آموزان</h3>
 <input id="studentSearch" placeholder="جست‌وجوی نام دانش‌آموز" oninput="renderStudents()">
 <label>فیلتر کلاس</label><select id="studentFilterClass" onchange="renderStudents()"><option value="">همه کلاس‌ها</option></select>
 <p id="studentCount" class="notice">فهرست دانش‌آموزان</p><div id="studentList"></div>
 <button class="secondary" onclick="loadStudents()">بروزرسانی دانش‌آموزان</button>
-<div class="actions">
-<button onclick="exportExcel()">دریافت Excel</button><button onclick="exportWord()">دریافت Word</button><button onclick="exportPDF()">دریافت PDF</button><button onclick="printStudents()">چاپ مستقیم</button>
-</div>
+<div class="actions"><button onclick="exportExcel()">دریافت Excel</button><button onclick="exportWord()">دریافت Word</button><button onclick="exportPDF()">دریافت PDF</button><button onclick="printStudents()">چاپ مستقیم</button></div>
 <hr><h3>ثبت دستی دانش‌آموزان</h3>
 <label>انتخاب کلاس</label><select id="classSelect"><option value="">ابتدا کلاس را دریافت کنید</option></select>
 <div id="studentRows"></div>
@@ -148,26 +117,21 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <p id="adminMessage"></p>
 </div>
 </section>
-
 <div class="card"><h2>امکانات سامانه</h2>
 <div class="feature">📝 آزمون تستی و تشریحی</div><div class="feature">⏱️ زمان‌بندی آزمون</div>
 <div class="feature">🖼️ بارگذاری تصویر سؤال و پاسخ (در حال تکمیل)</div><div class="feature">📊 مشاهده نمرات و نتایج (در حال تکمیل)</div>
 <div class="feature">👨‍🎓 ثبت و مدیریت دانش‌آموزان</div></div>
 </main><footer>سامانه آزمون آنلاین</footer>
-
 <script>
 const SUPABASE_URL="https://ydcydwectbdwjgtmmihl.supabase.co";
 const SUPABASE_KEY="sb_publishable_GKoT8xgltS3HAcB085rUPA_vYUNlywD";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let classesCache=[],studentsCache=[],currentProfile=null,currentRole=null,studentRowCount=0,activeExamId=null;
-
 function el(id){return document.getElementById(id)}
 function showPanel(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el(id).classList.add('active');btn.classList.add('active')}
-function msg(id,text){el(id).textContent=text}
+function msg(id,text){if(el(id))el(id).textContent=text}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function getProfile(uid){const {data,error}=await db.from('profiles').select('role,full_name').eq('id',uid).single();if(error)throw error;return data}
-
-/* ورود مدیر */
 async function adminLogin(){
  const email=el('adminEmail').value.trim(),password=el('adminPassword').value,btn=el('adminLoginBtn');
  if(!email||!password){msg('adminMessage','ایمیل و رمز عبور را وارد کن.');return}
@@ -181,8 +145,6 @@ async function adminLogin(){
   if(!document.querySelector('.student-row'))addStudentRow();msg('adminMessage','');
  }catch(e){msg('adminMessage','خطا: '+e.message)}finally{btn.disabled=false}
 }
-
-/* ورود معلم */
 async function teacherLogin(){
  const username=el('teacherUsername').value.trim().toLowerCase(),password=el('teacherPassword').value,btn=el('teacherLoginBtn');
  if(!/^[a-z0-9._-]{3,30}$/.test(username)||!password){msg('teacherMessage','نام کاربری یا رمز عبور را درست وارد کن.');return}
@@ -198,46 +160,56 @@ async function teacherLogin(){
 }
 async function teacherLogout(){await db.auth.signOut();currentProfile=null;currentRole=null;el('teacherPanel').classList.add('hidden');el('teacherLogin').classList.remove('hidden');el('teacherPassword').value='';msg('teacherMessage','از حساب خارج شدید.')}
 
-/* بخش مشترک آزمون برای مدیر و معلم */
+/* فرم ساخت آزمون: دریافت کلاس‌ها و ذخیره class_id */
 async function renderExamManager(containerId,role){
  const host=el(containerId);
- host.innerHTML=`<hr><h3>مدیریت آزمون‌ها</h3>
- <div class="item"><h4>ساخت آزمون جدید</h4>
- <label>عنوان آزمون</label><input id="${role}ExamTitle" placeholder="مثلاً آزمون علوم">
- <label>توضیحات</label><textarea id="${role}ExamDescription" placeholder="توضیحات آزمون (اختیاری)"></textarea>
- <label>مدت آزمون (دقیقه)</label><input id="${role}ExamDuration" type="number" min="1" max="600" value="30">
- <label>زمان شروع</label><input id="${role}ExamStart" type="datetime-local">
- <label>زمان پایان</label><input id="${role}ExamEnd" type="datetime-local">
- <button class="primary" id="${role}CreateExamBtn" onclick="createExam('${role}')">ساخت آزمون</button>
- <p id="${role}ExamMessage" class="notice">زمان شروع و پایان را تعیین کن.</p></div>
- <h4>فهرست آزمون‌ها</h4><button class="secondary" onclick="loadExams('${role}')">بروزرسانی فهرست</button>
- <div id="${role}ExamList">در حال دریافت...</div>
- <div id="${role}QuestionEditor"></div>`;
- await loadExams(role);
+ host.innerHTML='<p class="notice">در حال دریافت فهرست کلاس‌ها...</p>';
+ try{
+  await loadClasses();
+  host.innerHTML=`<hr><h3>مدیریت آزمون‌ها</h3>
+  <div class="item"><h4>ساخت آزمون جدید</h4>
+  <label>عنوان آزمون</label><input id="${role}ExamTitle" placeholder="مثلاً آزمون علوم">
+  <label>توضیحات</label><textarea id="${role}ExamDescription" placeholder="توضیحات آزمون (اختیاری)"></textarea>
+  <label>نام کلاس</label><select id="${role}ExamClass"><option value="">انتخاب کلاس</option>
+  ${classesCache.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+  </select>
+  <label>مدت آزمون (دقیقه)</label><input id="${role}ExamDuration" type="number" min="1" max="600" value="30">
+  <label>زمان شروع</label><input id="${role}ExamStart" type="datetime-local">
+  <label>زمان پایان</label><input id="${role}ExamEnd" type="datetime-local">
+  <button class="primary" id="${role}CreateExamBtn" onclick="createExam('${role}')">ساخت آزمون</button>
+  <p id="${role}ExamMessage" class="notice">ابتدا کلاس را انتخاب کن و زمان شروع و پایان را تعیین کن.</p></div>
+  <h4>فهرست آزمون‌ها</h4><button class="secondary" onclick="loadExams('${role}')">بروزرسانی فهرست</button>
+  <div id="${role}ExamList">در حال دریافت...</div><div id="${role}QuestionEditor"></div>`;
+  await loadExams(role);
+ }catch(e){host.innerHTML='<p class="notice">خطا در دریافت کلاس‌ها: '+esc(e.message)+'</p>'}
 }
 async function createExam(role){
  const title=el(role+'ExamTitle').value.trim(),description=el(role+'ExamDescription').value.trim();
- const duration=Number(el(role+'ExamDuration').value),start=el(role+'ExamStart').value,end=el(role+'ExamEnd').value,btn=el(role+'CreateExamBtn');
- const out=role+'ExamMessage';
+ const classId=el(role+'ExamClass').value,duration=Number(el(role+'ExamDuration').value);
+ const start=el(role+'ExamStart').value,end=el(role+'ExamEnd').value,btn=el(role+'CreateExamBtn'),out=role+'ExamMessage';
  if(title.length<2){msg(out,'عنوان آزمون حداقل باید دو حرف باشد.');return}
+ if(!classId){msg(out,'لطفاً نام کلاس را انتخاب کن.');return}
  if(!Number.isInteger(duration)||duration<1||duration>600){msg(out,'مدت آزمون باید بین ۱ تا ۶۰۰ دقیقه باشد.');return}
  if(!start||!end||new Date(end)<=new Date(start)){msg(out,'زمان شروع و پایان را درست وارد کن.');return}
- btn.disabled=true;msg(out,'در حال ساخت آزمون...');
+ btn.disabled=true;msg(out,'در حال ساخت آزمون برای کلاس انتخاب‌شده...');
  try{
-  const {data,error}=await db.rpc('create_exam_by_teacher',{
+  const {data,error}=await db.rpc('create_exam_for_class',{
    p_title:title,p_description:description||null,p_duration_minutes:duration,
-   p_start_at:new Date(start).toISOString(),p_end_at:new Date(end).toISOString()
+   p_start_at:new Date(start).toISOString(),p_end_at:new Date(end).toISOString(),p_class_id:classId
   });
   if(error)throw error;
-  el(role+'ExamTitle').value='';el(role+'ExamDescription').value='';
-  msg(out,'آزمون با موفقیت ساخته شد.');await loadExams(role);
+  el(role+'ExamTitle').value='';el(role+'ExamDescription').value='';el(role+'ExamClass').value='';
+  msg(out,'آزمون با موفقیت برای کلاس انتخاب‌شده ثبت شد.');await loadExams(role);
  }catch(e){msg(out,'خطا در ساخت آزمون: '+e.message)}finally{btn.disabled=false}
 }
 async function loadExams(role){
  const host=el(role+'ExamList');host.textContent='در حال دریافت آزمون‌ها...';
  try{
-  let q=db.from('exams').select('id,title,description,duration_minutes,start_at,end_at,is_published,created_at,teacher_id').order('created_at',{ascending:false});
-  const {data,error}=await q;if(error)throw error;
+  if(!classesCache.length)await loadClasses();
+  const {data,error}=await db.from('exams')
+   .select('id,title,description,duration_minutes,start_at,end_at,is_published,created_at,teacher_id,class_id')
+   .order('created_at',{ascending:false});
+  if(error)throw error;
   host.innerHTML='';
   if(!data||!data.length){host.textContent='هنوز آزمونی ساخته نشده است.';return}
   data.forEach(ex=>{
@@ -246,12 +218,17 @@ async function loadExams(role){
    const title=document.createElement('strong');title.textContent=ex.title;
    const status=document.createElement('span');status.className='status';status.textContent=ex.is_published?'منتشرشده':'پیش‌نویس';
    head.append(title,status);
-   const detail=document.createElement('p');detail.textContent='مدت: '+ex.duration_minutes+' دقیقه | شروع: '+new Date(ex.start_at).toLocaleString('fa-IR')+' | پایان: '+new Date(ex.end_at).toLocaleString('fa-IR');
+   const className=classesCache.find(c=>c.id===ex.class_id)?.name||'بدون کلاس';
+   const classLine=document.createElement('p');classLine.textContent='کلاس: '+className;
+   const detail=document.createElement('p');
+   const startText=ex.start_at?new Date(ex.start_at).toLocaleString('fa-IR'):'تعیین‌نشده';
+   const endText=ex.end_at?new Date(ex.end_at).toLocaleString('fa-IR'):'تعیین‌نشده';
+   detail.textContent='مدت: '+ex.duration_minutes+' دقیقه | شروع: '+startText+' | پایان: '+endText;
    const desc=document.createElement('p');desc.textContent=ex.description||'بدون توضیحات';
    const buttons=document.createElement('div');buttons.className='actions';
    const questions=document.createElement('button');questions.textContent='مدیریت سؤال‌ها';questions.onclick=()=>openQuestionEditor(role,ex.id,ex.title);
    const publish=document.createElement('button');publish.textContent=ex.is_published?'لغو انتشار':'انتشار آزمون';publish.className=ex.is_published?'danger':'success';publish.onclick=()=>togglePublish(role,ex.id,!ex.is_published,publish);
-   buttons.append(questions,publish);box.append(head,detail,desc,buttons);host.append(box);
+   buttons.append(questions,publish);box.append(head,classLine,detail,desc,buttons);host.append(box);
   });
  }catch(e){host.textContent='خطا در دریافت آزمون‌ها: '+e.message}
 }
@@ -272,8 +249,7 @@ async function openQuestionEditor(role,examId,examTitle){
  <label>متن سؤال</label><textarea id="${role}QuestionBody" placeholder="متن سؤال را بنویس"></textarea>
  <label>نمره سؤال</label><input id="${role}QuestionPoints" type="number" min="0.1" step="0.1" value="1">
  <label>زمان اختصاصی سؤال (ثانیه، اختیاری)</label><input id="${role}QuestionTime" type="number" min="1" placeholder="خالی = بدون محدودیت جداگانه">
- <label>تصویر سؤال (امکان انتخاب چند تصویر)</label>
- <input id="${role}QuestionImages" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+ <label>تصویر سؤال (امکان انتخاب چند تصویر)</label><input id="${role}QuestionImages" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
  <p id="${role}ImageNames" class="notice">هنوز تصویری انتخاب نشده است.</p>
  <div id="${role}OptionFields"></div>
  <button class="primary" id="${role}SaveQuestion" onclick="saveQuestion('${role}','${examId}')">ثبت سؤال</button>
@@ -281,234 +257,95 @@ async function openQuestionEditor(role,examId,examTitle){
  <h4>سؤال‌های ثبت‌شده</h4><div id="${role}SavedQuestions">در حال دریافت...</div>`;
  questionTypeChanged(role);await loadQuestions(role,examId);
 }
-
-/* اصلاح چیدمان گزینه‌های سؤال */
 function questionTypeChanged(role){
- const type=el(role+'QuestionType').value;
- const host=el(role+'OptionFields');
- host.innerHTML='';
-
+ const type=el(role+'QuestionType').value,host=el(role+'OptionFields');host.innerHTML='';
  if(type==='multiple_choice'){
   for(let i=1;i<=4;i++){
-   const box=document.createElement('div');
-   box.className='mc-option';
-   box.innerHTML=`
-    <label>گزینه ${i}</label>
-    <input class="optBody" placeholder="متن گزینه ${i}">
-    <label class="correct-label">
-      <input type="radio" name="${role}CorrectOption" value="${i-1}" ${i===1?'checked':''}>
-      پاسخ صحیح این گزینه است
-    </label>`;
+   const box=document.createElement('div');box.className='mc-option';
+   box.innerHTML=`<label>گزینه ${i}</label><input class="optBody" placeholder="متن گزینه ${i}">
+   <label class="correct-label"><input type="radio" name="${role}CorrectOption" value="${i-1}" ${i===1?'checked':''}>پاسخ صحیح این گزینه است</label>`;
    host.append(box);
   }
  }else if(type==='true_false'){
-  host.innerHTML=`
-   <p>دو گزینه درست و نادرست به‌صورت خودکار ساخته می‌شوند.</p>
-   <label>پاسخ صحیح</label>
-   <select id="${role}TrueFalse">
-    <option value="true">درست</option>
-    <option value="false">نادرست</option>
-   </select>`;
+  host.innerHTML=`<p>دو گزینه درست و نادرست به‌صورت خودکار ساخته می‌شوند.</p><label>پاسخ صحیح</label><select id="${role}TrueFalse"><option value="true">درست</option><option value="false">نادرست</option></select>`;
  }else if(type==='fill_blank'){
   host.innerHTML='<label>پاسخ صحیح جای خالی</label><input id="'+role+'BlankAnswer" placeholder="پاسخ دقیق">';
- }else{
-  host.innerHTML='<p>پاسخ این سؤال توسط معلم تصحیح می‌شود.</p>';
- }
+ }else{host.innerHTML='<p>پاسخ این سؤال توسط معلم تصحیح می‌شود.</p>'}
 }
-
-/* آپلود امن تصاویر سؤال */
 async function uploadQuestionImages(examId,files){
  if(!files.length)return [];
-
- if(files.length>10){
-  throw Error('حداکثر ۱۰ تصویر برای هر سؤال انتخاب کن.');
- }
-
- const allowedTypes=['image/jpeg','image/png','image/webp','image/gif'];
- const maxSize=8*1024*1024;
-
- for(const file of files){
-  if(!allowedTypes.includes(file.type)){
-   throw Error('فقط تصاویر JPG، PNG، WEBP و GIF مجاز هستند.');
-  }
-  if(file.size>maxSize){
-   throw Error('حجم هر تصویر نباید بیشتر از ۸ مگابایت باشد.');
-  }
- }
-
- const {data,error}=await db.auth.getSession();
- if(error)throw error;
-
- const token=data.session?.access_token;
- if(!token)throw Error('نشست ورود منقضی شده است.');
-
+ if(files.length>10)throw Error('حداکثر ۱۰ تصویر برای هر سؤال انتخاب کن.');
+ const allowedTypes=['image/jpeg','image/png','image/webp','image/gif'],maxSize=8*1024*1024;
+ for(const file of files){if(!allowedTypes.includes(file.type))throw Error('فقط تصاویر JPG، PNG، WEBP و GIF مجاز هستند.');if(file.size>maxSize)throw Error('حجم هر تصویر نباید بیشتر از ۸ مگابایت باشد.')}
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ const token=data.session?.access_token;if(!token)throw Error('نشست ورود منقضی شده است.');
  const paths=[];
-
  for(const file of files){
-  const form=new FormData();
-  form.append('exam_id',examId);
-  form.append('file',file);
-
-  const response=await fetch(
-   SUPABASE_URL+'/functions/v1/upload-exam-image',
-   {
-    method:'POST',
-    headers:{
-     'apikey':SUPABASE_KEY,
-     'Authorization':'Bearer '+token
-    },
-    body:form
-   }
-  );
-
-  const result=await response.json();
-
-  if(!response.ok||!result.success){
-   throw Error(result.error||'آپلود تصویر ناموفق بود.');
-  }
-
-  paths.push(result.path);
+  const form=new FormData();form.append('exam_id',examId);form.append('file',file);
+  const response=await fetch(SUPABASE_URL+'/functions/v1/upload-exam-image',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},body:form});
+  const result=await response.json();if(!response.ok||!result.success)throw Error(result.error||'آپلود تصویر ناموفق بود.');paths.push(result.path);
  }
-
  return paths;
 }
-
 async function saveQuestion(role,examId){
  const type=el(role+'QuestionType').value,body=el(role+'QuestionBody').value.trim(),points=Number(el(role+'QuestionPoints').value);
  const rawTime=el(role+'QuestionTime').value,time=rawTime?Number(rawTime):null,btn=el(role+'SaveQuestion');
-
  if(body.length<2){msg(role+'QuestionMessage','متن سؤال را وارد کن.');return}
  if(!Number.isFinite(points)||points<=0){msg(role+'QuestionMessage','نمره باید بیشتر از صفر باشد.');return}
  if(time!==null&&(!Number.isInteger(time)||time<1)){msg(role+'QuestionMessage','زمان سؤال باید عدد صحیح مثبت باشد.');return}
-
  let options=[];
-
  if(type==='multiple_choice'){
-  const bodies=[...el(role+'OptionFields').querySelectorAll('.optBody')].map(x=>x.value.trim());
-  const correct=el(role+'OptionFields').querySelector('input[type=radio]:checked');
+  const bodies=[...el(role+'OptionFields').querySelectorAll('.optBody')].map(x=>x.value.trim()),correct=el(role+'OptionFields').querySelector('input[type=radio]:checked');
   if(bodies.some(x=>!x)||!correct){msg(role+'QuestionMessage','متن هر چهار گزینه را کامل کن و پاسخ صحیح را مشخص کن.');return}
   options=bodies.map((b,i)=>({body:b,is_correct:i===Number(correct.value)}));
  }else if(type==='true_false'){
-  const answer=el(role+'TrueFalse').value==='true';
-  options=[{body:'درست',is_correct:answer},{body:'نادرست',is_correct:!answer}];
+  const answer=el(role+'TrueFalse').value==='true';options=[{body:'درست',is_correct:answer},{body:'نادرست',is_correct:!answer}];
  }else if(type==='fill_blank'){
-  const answer=el(role+'BlankAnswer').value.trim();
-  if(!answer){msg(role+'QuestionMessage','پاسخ صحیح را وارد کن.');return}
-  options=[{body:answer,is_correct:true}];
+  const answer=el(role+'BlankAnswer').value.trim();if(!answer){msg(role+'QuestionMessage','پاسخ صحیح را وارد کن.');return}options=[{body:answer,is_correct:true}];
  }
-
- btn.disabled=true;
- msg(role+'QuestionMessage','در حال ثبت سؤال و آپلود تصاویر...');
-
+ btn.disabled=true;msg(role+'QuestionMessage','در حال ثبت سؤال و آپلود تصاویر...');
  try{
-  const imageInput=el(role+'QuestionImages');
-  const files=[...(imageInput?.files||[])];
-
-  /* ابتدا تصاویر آپلود می‌شوند */
-  const imagePaths=await uploadQuestionImages(examId,files);
-
-  /* سپس سؤال با مسیر تصاویر ثبت می‌شود */
+  const imageInput=el(role+'QuestionImages'),files=[...(imageInput?.files||[])],imagePaths=await uploadQuestionImages(examId,files);
   const {data:question,error}=await db.from('questions').insert({
-   exam_id:examId,
-   question_type:type,
-   body,
-   points,
-   image_paths:imagePaths,
-   position:await nextQuestionPosition(examId),
-   time_limit_seconds:time
+   exam_id:examId,question_type:type,body,points,image_paths:imagePaths,
+   position:await nextQuestionPosition(examId),time_limit_seconds:time
   }).select('id').single();
-
   if(error)throw error;
-
   if(options.length){
-   const rows=options.map((o,i)=>({
-    question_id:question.id,
-    body:o.body,
-    image_path:null,
-    is_correct:o.is_correct,
-    position:i+1
-   }));
-   const {error:optionError}=await db.from('options').insert(rows);
-   if(optionError)throw optionError;
+   const rows=options.map((o,i)=>({question_id:question.id,body:o.body,image_path:null,is_correct:o.is_correct,position:i+1}));
+   const {error:optionError}=await db.from('options').insert(rows);if(optionError)throw optionError;
   }
-
-  el(role+'QuestionBody').value='';
-  el(role+'QuestionTime').value='';
-  if(imageInput)imageInput.value='';
-
-  msg(role+'QuestionMessage','سؤال با موفقیت ثبت شد.');
-  msg(role+'ImageNames','هنوز تصویری انتخاب نشده است.');
-
-  questionTypeChanged(role);
-  await loadQuestions(role,examId);
-
- }catch(e){
-  msg(role+'QuestionMessage','خطا در ثبت سؤال: '+e.message);
- }finally{
-  btn.disabled=false;
- }
+  el(role+'QuestionBody').value='';el(role+'QuestionTime').value='';if(imageInput)imageInput.value='';
+  msg(role+'QuestionMessage','سؤال با موفقیت ثبت شد.');msg(role+'ImageNames','هنوز تصویری انتخاب نشده است.');
+  questionTypeChanged(role);await loadQuestions(role,examId);
+ }catch(e){msg(role+'QuestionMessage','خطا در ثبت سؤال: '+e.message)}finally{btn.disabled=false}
 }
-
 async function nextQuestionPosition(examId){
  const {data,error}=await db.from('questions').select('position').eq('exam_id',examId).order('position',{ascending:false}).limit(1);
- if(error)throw error;
- return data&&data.length?(data[0].position||0)+1:1;
+ if(error)throw error;return data&&data.length?(data[0].position||0)+1:1;
 }
-
 async function loadQuestions(role,examId){
- const host=el(role+'SavedQuestions');
- host.textContent='در حال دریافت...';
-
+ const host=el(role+'SavedQuestions');host.textContent='در حال دریافت...';
  try{
   const {data,error}=await db.from('questions').select('id,question_type,body,points,position,image_paths').eq('exam_id',examId).order('position');
-  if(error)throw error;
-  host.innerHTML='';
-
+  if(error)throw error;host.innerHTML='';
   if(!data.length){host.textContent='هنوز سؤالی ثبت نشده است.';return}
-
   const labels={multiple_choice:'چهارگزینه‌ای',true_false:'درست/نادرست',fill_blank:'جای خالی',essay:'تشریحی'};
-
   data.forEach((q,i)=>{
-   const box=document.createElement('div');
-   box.className='item';
-
-   const h=document.createElement('strong');
-   h.textContent=(i+1)+'. '+(labels[q.question_type]||q.question_type)+' | '+q.points+' نمره';
-
-   const p=document.createElement('p');
-   p.textContent=q.body;
-
-   box.append(h,p);
-
-   if(q.image_paths&&q.image_paths.length){
-    const info=document.createElement('p');
-    info.textContent='تعداد تصاویر پیوست‌شده: '+q.image_paths.length;
-    box.append(info);
-   }
-
+   const box=document.createElement('div');box.className='item';
+   const h=document.createElement('strong');h.textContent=(i+1)+'. '+(labels[q.question_type]||q.question_type)+' | '+q.points+' نمره';
+   const p=document.createElement('p');p.textContent=q.body;box.append(h,p);
+   if(q.image_paths&&q.image_paths.length){const info=document.createElement('p');info.textContent='تعداد تصاویر پیوست‌شده: '+q.image_paths.length;box.append(info)}
    host.append(box);
   });
-
- }catch(e){
-  host.textContent='خطا در دریافت سؤال‌ها: '+e.message;
- }
+ }catch(e){host.textContent='خطا در دریافت سؤال‌ها: '+e.message}
 }
-
-/* نمایش نام فایل‌های انتخاب‌شده */
 document.addEventListener('change',function(e){
  if(e.target.matches('input[type="file"][id$="QuestionImages"]')){
-  const role=e.target.id.startsWith('admin')?'admin':'teacher';
-  const files=[...e.target.files];
-  msg(
-   role+'ImageNames',
-   files.length
-    ?files.map(f=>f.name).join('، ')
-    :'هنوز تصویری انتخاب نشده است.'
-  );
+  const role=e.target.id.startsWith('admin')?'admin':'teacher',files=[...e.target.files];
+  msg(role+'ImageNames',files.length?files.map(f=>f.name).join('، '):'هنوز تصویری انتخاب نشده است.');
  }
 });
-
-/* معلمان */
 async function createTeacher(){
  const full_name=el('newTeacherName').value.trim(),username=el('newTeacherUsername').value.trim().toLowerCase(),password=el('newTeacherPassword').value,btn=el('createTeacherBtn');
  if(full_name.length<2||!/^[a-z0-9._-]{3,30}$/.test(username)||password.length<8){msg('teacherCreateMessage','نام، نام کاربری معتبر و رمز حداقل ۸ کاراکتری را وارد کن.');return}
@@ -526,12 +363,13 @@ async function loadTeachers(){
  host.innerHTML=data.length?'':'هنوز معلمی ثبت نشده است.';data.forEach((t,i)=>{const d=document.createElement('div');d.className='item';d.textContent=(i+1)+'. '+t.full_name+' | '+(t.username||'بدون نام کاربری');host.append(d)})}
  catch(e){host.textContent='خطا: '+e.message}
 }
-
-/* کلاس‌ها */
 async function loadClasses(selectedId){
  const {data,error}=await db.from('classes').select('id,name').order('name');if(error)throw error;classesCache=data||[];
- ['classSelect','studentFilterClass'].forEach(id=>{const s=el(id),old=s.value;s.innerHTML=id==='classSelect'?'<option value="">انتخاب کلاس</option>':'<option value="">همه کلاس‌ها</option>';
-  classesCache.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;s.append(o)});if(selectedId&&id==='classSelect')s.value=selectedId;else if(classesCache.some(c=>c.id===old))s.value=old;
+ ['classSelect','studentFilterClass'].forEach(id=>{
+  const s=el(id);if(!s)return;const old=s.value;
+  s.innerHTML=id==='classSelect'?'<option value="">انتخاب کلاس</option>':'<option value="">همه کلاس‌ها</option>';
+  classesCache.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;s.append(o)});
+  if(selectedId&&id==='classSelect')s.value=selectedId;else if(classesCache.some(c=>c.id===old))s.value=old;
  });
 }
 async function addClass(){
@@ -539,8 +377,6 @@ async function addClass(){
  try{const {data,error}=await db.rpc('create_class_by_admin',{p_name:name});if(error)throw error;await loadClasses(data);el('newClassName').value='';msg('classMessage','کلاس با موفقیت اضافه شد.')}
  catch(e){msg('classMessage','خطا: '+e.message)}
 }
-
-/* دانش‌آموزان */
 async function loadStudents(){
  msg('studentCount','در حال دریافت فهرست...');
  try{const {data,error}=await db.from('students').select('id,full_name,class_id,is_active,created_at').order('full_name');if(error)throw error;studentsCache=data||[];renderStudents()}
@@ -551,12 +387,12 @@ function renderStudents(){
  const rows=studentsCache.filter(s=>(s.full_name||'').toLocaleLowerCase('fa').includes(search)&&(!classId||s.class_id===classId));
  msg('studentCount','تعداد کل: '+studentsCache.length+' | نتیجه: '+rows.length);
  if(!rows.length){host.textContent='دانش‌آموزی پیدا نشد.';return}
- rows.forEach(s=>{const d=document.createElement('div');d.className='item';
- const name=document.createElement('input');name.value=s.full_name;
- const cls=document.createElement('select');classesCache.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;if(c.id===s.class_id)o.selected=true;cls.append(o)});
- const b=document.createElement('button');b.className='primary';b.textContent='ذخیره تغییرات';b.onclick=async()=>{const {error}=await db.from('students').update({full_name:name.value.trim(),class_id:cls.value}).eq('id',s.id);if(error)alert(error.message);else await loadStudents()};
- const t=document.createElement('button');t.className=s.is_active?'danger':'success';t.textContent=s.is_active?'غیرفعال‌کردن':'فعال‌کردن';t.onclick=async()=>{const {error}=await db.from('students').update({is_active:!s.is_active}).eq('id',s.id);if(error)alert(error.message);else await loadStudents()};
- d.append(document.createTextNode(s.is_active?'فعال':'غیرفعال'),name,cls,b,t);host.append(d)
+ rows.forEach(s=>{
+  const d=document.createElement('div');d.className='item';const name=document.createElement('input');name.value=s.full_name;
+  const cls=document.createElement('select');classesCache.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;if(c.id===s.class_id)o.selected=true;cls.append(o)});
+  const b=document.createElement('button');b.className='primary';b.textContent='ذخیره تغییرات';b.onclick=async()=>{const {error}=await db.from('students').update({full_name:name.value.trim(),class_id:cls.value}).eq('id',s.id);if(error)alert(error.message);else await loadStudents()};
+  const t=document.createElement('button');t.className=s.is_active?'danger':'success';t.textContent=s.is_active?'غیرفعال‌کردن':'فعال‌کردن';t.onclick=async()=>{const {error}=await db.from('students').update({is_active:!s.is_active}).eq('id',s.id);if(error)alert(error.message);else await loadStudents()};
+  d.append(document.createTextNode(s.is_active?'فعال':'غیرفعال'),name,cls,b,t);host.append(d)
  })
 }
 function addStudentRow(){
@@ -568,26 +404,45 @@ async function saveStudents(){
  const class_id=el('classSelect').value,rows=[...document.querySelectorAll('.student-row')],students=rows.map(r=>({full_name:r.querySelector('.student-fullname').value.trim(),access_code:r.querySelector('.student-accesscode').value.trim()}));
  if(!class_id||!students.length||students.some(s=>s.full_name.length<2||s.access_code.length<6)){msg('importMessage','کلاس، نام و کد ورود حداقل ۶ کاراکتری همه دانش‌آموزان را کامل کن.');return}
  const {data,error}=await db.auth.getSession();if(error)throw error;const token=data.session?.access_token;if(!token){msg('importMessage','نشست مدیر منقضی شده است.');return}
- try{const r=await fetch(SUPABASE_URL+'/functions/v1/admin-create-students',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({class_id,students})});const result=await r.json();if(!r.ok)throw Error(result.error||'ثبت ناموفق');
- const ok=(result.results||[]).filter(x=>x.success).length;msg('importMessage','ثبت موفق: '+ok+' نفر از '+students.length);
- rows.forEach((row,i)=>{if(result.results?.[i]?.success)row.remove()});await loadStudents()
+ try{
+  const r=await fetch(SUPABASE_URL+'/functions/v1/admin-create-students',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({class_id,students})});
+  const result=await r.json();if(!r.ok)throw Error(result.error||'ثبت ناموفق');
+  const ok=(result.results||[]).filter(x=>x.success).length;msg('importMessage','ثبت موفق: '+ok+' نفر از '+students.length);
+  rows.forEach((row,i)=>{if(result.results?.[i]?.success)row.remove()});await loadStudents()
  }catch(e){msg('importMessage','خطا: '+e.message)}
 }
 async function studentLogin(){
  const full_name=el('studentName').value.trim(),class_name=el('studentClass').value.trim(),access_code=el('studentCode').value,btn=el('studentLoginBtn');
  if(full_name.length<2||!class_name||access_code.length<6){msg('studentMessage','نام، کلاس و کد ورود را درست وارد کن.');return}
  btn.disabled=true;msg('studentMessage','در حال بررسی...');
- try{const r=await fetch(SUPABASE_URL+'/functions/v1/student-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({full_name,class_name,access_code})});const result=await r.json();if(!r.ok||!result.success)throw Error(result.error||'ورود انجام نشد');
- sessionStorage.setItem('student_session_token',result.token);sessionStorage.setItem('student_session_expiry',result.expires_at);
- msg('studentMessage','ورود موفق بود. بخش شرکت در آزمون هنوز فعال نشده است.')
+ try{
+  const r=await fetch(SUPABASE_URL+'/functions/v1/student-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({full_name,class_name,access_code})});
+  const result=await r.json();if(!r.ok||!result.success)throw Error(result.error||'ورود انجام نشد');
+  sessionStorage.setItem('student_session_token',result.token);sessionStorage.setItem('student_session_expiry',result.expires_at);
+  msg('studentMessage','ورود موفق بود. بخش شرکت در آزمون هنوز فعال نشده است.')
  }catch(e){msg('studentMessage','خطا: '+e.message)}finally{btn.disabled=false}
 }
 function groupedStudents(){const groups={};studentsCache.forEach(s=>{const n=classesCache.find(c=>c.id===s.class_id)?.name||'کلاس نامشخص';(groups[n]||(groups[n]=[])).push({name:s.full_name,status:s.is_active?'فعال':'غیرفعال'})});return groups}
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function exportExcel(){if(!studentsCache.length){alert('فهرست دانش‌آموزان خالی است.');return}if(typeof XLSX==='undefined'){alert('کتابخانه Excel بارگذاری نشده است.');return}const wb=XLSX.utils.book_new(),groups=groupedStudents();Object.keys(groups).sort().forEach((name,i)=>{const rows=[['نام دانش‌آموز','وضعیت'],...groups[name].map(x=>[x.name,x.status])];const ws=XLSX.utils.aoa_to_sheet(rows);let sn=(name.replace(/[\\/?*\[\]:]/g,' ').slice(0,25)||'کلاس')+' '+(i+1);XLSX.utils.book_append_sheet(wb,ws,sn.slice(0,31))});XLSX.writeFile(wb,'فهرست-دانش‌آموزان.xlsx')}
-async function exportWord(){if(!studentsCache.length){alert('فهرست دانش‌آموزان خالی است.');return}if(!window.docx){alert('کتابخانه Word بارگذاری نشده است.');return}const {Document,Packer,Paragraph,Table,TableRow,TableCell,WidthType,AlignmentType,HeadingLevel,TextRun}=window.docx;const children=[new Paragraph({text:'فهرست دانش‌آموزان مدرسه',heading:HeadingLevel.TITLE,alignment:AlignmentType.CENTER,bidirectional:true})];const groups=groupedStudents();Object.keys(groups).sort().forEach(name=>{children.push(new Paragraph({text:'کلاس: '+name,heading:HeadingLevel.HEADING_1,bidirectional:true}));const rows=[['ردیف','نام دانش‌آموز','وضعیت'],...groups[name].map((x,i)=>[String(i+1),x.name,x.status])];children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:rows.map(row=>new TableRow({children:row.map(v=>new TableCell({children:[new Paragraph({children:[new TextRun({text:v,rightToLeft:true})],alignment:AlignmentType.CENTER,bidirectional:true})]}))}))}));children.push(new Paragraph({text:''}))});try{const blob=await Packer.toBlob(new Document({sections:[{children}]}));downloadBlob(blob,'فهرست-دانش‌آموزان.docx')}catch(e){alert('خطا در ساخت Word: '+e.message)}}
+function exportExcel(){
+ if(!studentsCache.length){alert('فهرست دانش‌آموزان خالی است.');return}if(typeof XLSX==='undefined'){alert('کتابخانه Excel بارگذاری نشده است.');return}
+ const wb=XLSX.utils.book_new(),groups=groupedStudents();Object.keys(groups).sort().forEach((name,i)=>{const rows=[['نام دانش‌آموز','وضعیت'],...groups[name].map(x=>[x.name,x.status])],ws=XLSX.utils.aoa_to_sheet(rows);let sn=(name.replace(/[\\/?*\[\]:]/g,' ').slice(0,25)||'کلاس')+' '+(i+1);XLSX.utils.book_append_sheet(wb,ws,sn.slice(0,31))});XLSX.writeFile(wb,'فهرست-دانش‌آموزان.xlsx')
+}
+async function exportWord(){
+ if(!studentsCache.length){alert('فهرست دانش‌آموزان خالی است.');return}if(!window.docx){alert('کتابخانه Word بارگذاری نشده است.');return}
+ const {Document,Packer,Paragraph,Table,TableRow,TableCell,WidthType,AlignmentType,HeadingLevel,TextRun}=window.docx;
+ const children=[new Paragraph({text:'فهرست دانش‌آموزان مدرسه',heading:HeadingLevel.TITLE,alignment:AlignmentType.CENTER,bidirectional:true})],groups=groupedStudents();
+ Object.keys(groups).sort().forEach(name=>{
+  children.push(new Paragraph({text:'کلاس: '+name,heading:HeadingLevel.HEADING_1,bidirectional:true}));
+  const rows=[['ردیف','نام دانش‌آموز','وضعیت'],...groups[name].map((x,i)=>[String(i+1),x.name,x.status])];
+  children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:rows.map(row=>new TableRow({children:row.map(v=>new TableCell({children:[new Paragraph({children:[new TextRun({text:v,rightToLeft:true})],alignment:AlignmentType.CENTER,bidirectional:true})]}))}))}));
+  children.push(new Paragraph({text:''}))
+ });
+ try{const blob=await Packer.toBlob(new Document({sections:[{children}]}));downloadBlob(blob,'فهرست-دانش‌آموزان.docx')}catch(e){alert('خطا در ساخت Word: '+e.message)}
+}
 function exportPDF(){if(!studentsCache.length){alert('فهرست دانش‌آموزان خالی است.');return}printStudents()}
-function printStudents(){const w=window.open('','_blank');if(!w){alert('پنجره چاپ مسدود شده است.');return}
+function printStudents(){
+ const w=window.open('','_blank');if(!w){alert('پنجره چاپ مسدود شده است.');return}
  let html='<html lang="fa" dir="rtl"><meta charset="utf-8"><title>فهرست دانش‌آموزان</title><style>body{font-family:Tahoma}table{width:100%;border-collapse:collapse}td,th{border:1px solid #888;padding:8px}</style><h2>فهرست دانش‌آموزان</h2><table><tr><th>نام</th><th>کلاس</th><th>وضعیت</th></tr>';
  studentsCache.forEach(s=>html+='<tr><td>'+esc(s.full_name)+'</td><td>'+esc(classesCache.find(c=>c.id===s.class_id)?.name||'')+'</td><td>'+(s.is_active?'فعال':'غیرفعال')+'</td></tr>');
  w.document.write(html+'</table></html>');w.document.close();w.print()
