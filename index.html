@@ -5,20 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سامانه آزمون آنلاین</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f9;font-family:Tahoma,Arial;color:#172554}
-header{background:#172554;color:white;text-align:center;padding:20px}main{max-width:980px;margin:20px auto;padding:12px}
-.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:15px}.tabs{display:flex;gap:8px;margin-bottom:15px}
-button{font-family:inherit;border:0;border-radius:9px;padding:11px;cursor:pointer}.tab{flex:1;background:#e2e8f0}
-.tab.active,.primary{background:#1d4ed8;color:#fff}.primary{width:100%}.secondary{background:#e2e8f0;width:100%;margin:7px 0}
-.panel{display:none}.panel.active{display:block}input,select,textarea{display:block;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 13px;font:inherit;background:#fff}
-textarea{min-height:75px}label{font-size:14px}.hidden{display:none!important}.notice,.feature{background:#eff6ff;padding:11px;border-radius:9px;margin:10px 0;line-height:2}
-small{color:#64748b}.danger{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}
-.item{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1}.student-row{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:right;font-size:13px}
-.table-wrap{overflow:auto}.status{font-size:12px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;font-family:Tahoma,Arial;color:#172554}
+header{background:#172554;color:white;text-align:center;padding:20px}
+main{max-width:980px;margin:20px auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:15px}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+button{font-family:inherit;border:0;border-radius:9px;padding:11px;cursor:pointer}
+.tab{flex:1;background:#e2e8f0}
+.tab.active,.primary{background:#1d4ed8;color:#fff}
+.primary{width:100%}
+.secondary{background:#e2e8f0;width:100%;margin:7px 0}
+.panel{display:none}
+.panel.active{display:block}
+input,select,textarea{display:block;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 13px;font:inherit;background:#fff}
+textarea{min-height:75px}
+label{font-size:14px}
+.hidden{display:none!important}
+.notice,.feature{background:#eff6ff;padding:11px;border-radius:9px;margin:10px 0;line-height:2}
+small{color:#64748b}
+.danger{background:#fee2e2;color:#991b1b}
+.success{background:#dcfce7;color:#166534}
+.item{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1}
+.student-row{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:right;font-size:13px}
+.table-wrap{overflow:auto}
+.status{font-size:12px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
-@media(max-width:600px){main{padding:8px}.card{padding:12px}.tabs button{padding:10px 5px;font-size:12px}}
+
+/* اصلاح فاصله و چیدمان گزینه‌های چهارگزینه‌ای */
+.mc-option{
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  padding:12px;
+  margin:12px 0;
+  background:#f8fafc;
+}
+.mc-option input.optBody{
+  margin:8px 0 12px;
+}
+.mc-option .correct-label{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px;
+  margin:0;
+  background:#eff6ff;
+  border-radius:8px;
+}
+.mc-option .correct-label input{
+  display:inline-block;
+  width:auto;
+  margin:0;
+}
+
+@media(max-width:600px){
+ main{padding:8px}
+ .card{padding:12px}
+ .tabs button{padding:10px 5px;font-size:12px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
@@ -234,16 +283,44 @@ async function openQuestionEditor(role,examId,examTitle){
  <h4>سؤال‌های ثبت‌شده</h4><div id="${role}SavedQuestions">در حال دریافت...</div>`;
  questionTypeChanged(role);await loadQuestions(role,examId);
 }
+
+/* نسخه اصلاح‌شده چیدمان گزینه‌های سؤال */
 function questionTypeChanged(role){
- const type=el(role+'QuestionType').value,host=el(role+'OptionFields');host.innerHTML='';
+ const type=el(role+'QuestionType').value;
+ const host=el(role+'OptionFields');
+ host.innerHTML='';
+
  if(type==='multiple_choice'){
-  for(let i=1;i<=4;i++)host.innerHTML+=`<label>گزینه ${i}</label><input class="optBody" placeholder="متن گزینه ${i}"><label><input type="radio" name="${role}CorrectOption" value="${i-1}" ${i===1?'checked':''} style="display:inline;width:auto"> پاسخ صحیح</label>`;
+  for(let i=1;i<=4;i++){
+   const box=document.createElement('div');
+   box.className='mc-option';
+   box.innerHTML=`
+    <label>گزینه ${i}</label>
+    <input class="optBody" placeholder="متن گزینه ${i}">
+    <label class="correct-label">
+      <input type="radio"
+        name="${role}CorrectOption"
+        value="${i-1}"
+        ${i===1?'checked':''}>
+      پاسخ صحیح این گزینه است
+    </label>`;
+   host.append(box);
+  }
  }else if(type==='true_false'){
-  host.innerHTML=`<p>برای این سؤال دو گزینه درست و نادرست به‌صورت خودکار ساخته می‌شود.</p><label>پاسخ صحیح</label><select id="${role}TrueFalse"><option value="true">درست</option><option value="false">نادرست</option></select>`;
+  host.innerHTML=`
+   <p>دو گزینه درست و نادرست به‌صورت خودکار ساخته می‌شوند.</p>
+   <label>پاسخ صحیح</label>
+   <select id="${role}TrueFalse">
+    <option value="true">درست</option>
+    <option value="false">نادرست</option>
+   </select>`;
  }else if(type==='fill_blank'){
   host.innerHTML='<label>پاسخ صحیح جای خالی</label><input id="'+role+'BlankAnswer" placeholder="پاسخ دقیق">';
- }else{host.innerHTML='<p>پاسخ این سؤال توسط معلم تصحیح می‌شود.</p>'}
+ }else{
+  host.innerHTML='<p>پاسخ این سؤال توسط معلم تصحیح می‌شود.</p>';
+ }
 }
+
 async function saveQuestion(role,examId){
  const type=el(role+'QuestionType').value,body=el(role+'QuestionBody').value.trim(),points=Number(el(role+'QuestionPoints').value);
  const rawTime=el(role+'QuestionTime').value,time=rawTime?Number(rawTime):null,btn=el(role+'SaveQuestion');
