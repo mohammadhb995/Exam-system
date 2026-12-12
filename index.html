@@ -40,8 +40,6 @@ small{color:#64748b}
 .status.off{background:#fee2e2;color:#991b1b}
 hr{border:0;border-top:1px solid #e2e8f0;margin:20px 0}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
-
-/* جدول دانش‌آموزان */
 .class-table-card{border:1px solid #cbd5e1;border-radius:12px;margin:14px 0;overflow:hidden;background:#fff}
 .class-table-title{background:#eff6ff;padding:12px 14px;font-weight:bold;display:flex;justify-content:space-between;gap:8px}
 .table-wrap{overflow-x:auto}
@@ -52,7 +50,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 .students-table .name-cell{min-width:140px}
 .table-actions{min-width:145px}
 .empty-list{padding:18px;text-align:center;color:#64748b}
-
+.teacher-card{border:1px solid #cbd5e1;border-radius:10px;padding:13px;margin:10px 0}
 @media(max-width:600px){
  main{padding:9px}
  .card{padding:13px}
@@ -73,12 +71,14 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 </header>
 
 <main>
+
 <div class="tabs">
 <button type="button" class="tab active" onclick="show('student',this)">دانش‌آموز</button>
 <button type="button" class="tab" onclick="show('teacher',this)">معلم</button>
 <button type="button" class="tab" onclick="show('admin',this)">مدیر</button>
 </div>
 
+<!-- دانش آموز -->
 <section id="student" class="panel active">
 <div class="card">
 <h2>ورود دانش‌آموز</h2>
@@ -88,18 +88,39 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <input id="studentClass" placeholder="مثلاً کلاس اول">
 <label>کد ورود</label>
 <input id="studentCode" type="password" placeholder="کد اختصاصی">
-<button type="button" class="primary" id="loginButton" onclick="studentLogin()">ورود به آزمون</button>
+<button class="primary" id="loginButton" onclick="studentLogin()">ورود به آزمون</button>
 <p id="studentMessage"><small>کد ورود را از مدیر دریافت کنید.</small></p>
 </div>
 </section>
 
+<!-- معلم -->
 <section id="teacher" class="panel">
 <div class="card">
 <h2>ورود معلم</h2>
-<p>پنل معلم هنوز راه‌اندازی نشده است.</p>
+
+<div id="teacherLogin">
+<label>ایمیل</label>
+<input id="teacherEmail" type="email" autocomplete="username" placeholder="ایمیل معلم">
+<label>رمز عبور</label>
+<input id="teacherPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
+<button class="primary" id="teacherLoginButton" onclick="teacherLogin()">ورود به پنل معلم</button>
+</div>
+
+<div id="teacherPanel" class="hidden">
+<h3 id="teacherWelcome"></h3>
+<div class="notice">
+ورود معلم موفق بود.
+<br>
+بخش ساخت آزمون و مدیریت سؤال‌ها هنوز در حال پیاده‌سازی است.
+</div>
+<button class="secondary" onclick="teacherLogout()">خروج از حساب معلم</button>
+</div>
+
+<p id="teacherMessage"></p>
 </div>
 </section>
 
+<!-- مدیر -->
 <section id="admin" class="panel">
 <div class="card">
 <h2>ورود مدیر</h2>
@@ -109,17 +130,35 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <input id="adminEmail" type="email" autocomplete="username" placeholder="ایمیل حساب Supabase">
 <label>رمز عبور</label>
 <input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
-<button type="button" class="primary" id="adminLoginButton" onclick="adminLogin()">ورود مدیر</button>
+<button class="primary" id="adminLoginButton" onclick="adminLogin()">ورود مدیر</button>
 </div>
 
 <div id="adminPanel" class="hidden">
 <p id="adminWelcome"></p>
 
 <hr>
+<h3>مدیریت معلمان</h3>
+
+<label>نام و نام خانوادگی معلم</label>
+<input id="newTeacherName" placeholder="نام کامل معلم">
+
+<label>ایمیل معلم</label>
+<input id="newTeacherEmail" type="email" placeholder="example@email.com">
+
+<label>رمز عبور اولیه معلم</label>
+<input id="newTeacherPassword" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
+
+<button class="primary" id="createTeacherButton" onclick="createTeacher()">ساخت حساب معلم</button>
+<p id="teacherCreateMessage" class="notice">اطلاعات معلم را وارد کن.</p>
+
+<button class="secondary" id="refreshTeachersButton" onclick="loadTeachers()">بروزرسانی فهرست معلمان</button>
+<div id="teacherList"></div>
+
+<hr>
 <h3>مدیریت کلاس‌ها</h3>
 <label>نام کلاس جدید</label>
 <input id="newClassName" placeholder="مثلاً دوم الف">
-<button type="button" class="primary" id="addClassButton" onclick="addClass()">افزودن کلاس جدید</button>
+<button class="primary" id="addClassButton" onclick="addClass()">افزودن کلاس جدید</button>
 <p id="classMessage" class="notice">برای شروع، نام کلاس جدید را وارد کن.</p>
 
 <hr>
@@ -143,7 +182,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <button type="button" onclick="printStudents()">چاپ مستقیم</button>
 </div>
 
-<button type="button" class="secondary" id="refreshStudentsButton" onclick="loadStudents()">بروزرسانی فهرست دانش‌آموزان</button>
+<button class="secondary" id="refreshStudentsButton" onclick="loadStudents()">بروزرسانی فهرست دانش‌آموزان</button>
 
 <hr>
 <h3>ثبت دستی دانش‌آموزان</h3>
@@ -174,6 +213,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
 <div class="feature">📊 مشاهده نمرات و نتایج</div>
 <div class="feature">👨‍🎓 ثبت و مدیریت دانش‌آموزان</div>
 </div>
+
 </main>
 
 <footer>سامانه آزمون آنلاین</footer>
@@ -194,6 +234,18 @@ function show(id,btn){
  btn.classList.add('active');
 }
 
+async function getProfile(userId){
+ const {data,error}=await db
+  .from('profiles')
+  .select('role,full_name')
+  .eq('id',userId)
+  .single();
+
+ if(error) throw error;
+ return data;
+}
+
+/* ورود مدیر */
 async function adminLogin(){
  const email=document.getElementById('adminEmail').value.trim();
  const password=document.getElementById('adminPassword').value;
@@ -212,13 +264,9 @@ async function adminLogin(){
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error) throw error;
 
-  const {data:profile,error:profileError}=await db
-   .from('profiles')
-   .select('role,full_name')
-   .eq('id',data.user.id)
-   .single();
+  const profile=await getProfile(data.user.id);
 
-  if(profileError || profile?.role!=='admin'){
+  if(profile.role!=='admin'){
    await db.auth.signOut();
    throw new Error('این حساب دسترسی مدیر ندارد.');
   }
@@ -230,9 +278,11 @@ async function adminLogin(){
 
   await loadClasses();
   await loadStudents();
+  await loadTeachers();
 
   if(!document.querySelector('.student-row')) addStudentRow();
   msg.textContent='';
+
  }catch(e){
   msg.textContent='خطا: '+(e.message || 'ورود انجام نشد');
  }finally{
@@ -240,6 +290,175 @@ async function adminLogin(){
  }
 }
 
+/* ورود معلم */
+async function teacherLogin(){
+ const email=document.getElementById('teacherEmail').value.trim();
+ const password=document.getElementById('teacherPassword').value;
+ const msg=document.getElementById('teacherMessage');
+ const btn=document.getElementById('teacherLoginButton');
+
+ if(!email || !password){
+  msg.textContent='ایمیل و رمز عبور را وارد کن.';
+  return;
+ }
+
+ btn.disabled=true;
+ msg.textContent='در حال بررسی اطلاعات...';
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) throw error;
+
+  const profile=await getProfile(data.user.id);
+
+  if(profile.role!=='teacher'){
+   await db.auth.signOut();
+   throw new Error('این حساب، حساب معلم نیست.');
+  }
+
+  document.getElementById('teacherLogin').classList.add('hidden');
+  document.getElementById('teacherPanel').classList.remove('hidden');
+  document.getElementById('teacherWelcome').textContent=
+   'خوش آمدید '+(profile.full_name || 'معلم');
+
+  msg.textContent='';
+
+ }catch(e){
+  msg.textContent='خطا: '+(e.message || 'ورود انجام نشد');
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function teacherLogout(){
+ await db.auth.signOut();
+ document.getElementById('teacherPanel').classList.add('hidden');
+ document.getElementById('teacherLogin').classList.remove('hidden');
+ document.getElementById('teacherPassword').value='';
+ document.getElementById('teacherMessage').textContent='از حساب خارج شدید.';
+}
+
+/* ساخت حساب معلم توسط مدیر */
+async function createTeacher(){
+ const name=document.getElementById('newTeacherName').value.trim();
+ const email=document.getElementById('newTeacherEmail').value.trim();
+ const password=document.getElementById('newTeacherPassword').value;
+ const msg=document.getElementById('teacherCreateMessage');
+ const btn=document.getElementById('createTeacherButton');
+
+ if(name.length<2){
+  msg.textContent='نام معلم را درست وارد کن.';
+  return;
+ }
+
+ if(!email || !email.includes('@')){
+  msg.textContent='ایمیل معتبر وارد کن.';
+  return;
+ }
+
+ if(password.length<8){
+  msg.textContent='رمز عبور باید حداقل ۸ کاراکتر باشد.';
+  return;
+ }
+
+ btn.disabled=true;
+ msg.textContent='در حال ساخت حساب معلم...';
+
+ try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError) throw sessionError;
+
+  const token=sessionData.session?.access_token;
+  if(!token) throw new Error('نشست مدیر منقضی شده است. دوباره وارد شو.');
+
+  const response=await fetch(
+   SUPABASE_URL+'/functions/v1/admin-create-teacher',
+   {
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json',
+     'apikey':SUPABASE_KEY,
+     'Authorization':'Bearer '+token
+    },
+    body:JSON.stringify({
+     full_name:name,
+     email:email,
+     password:password
+    })
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok || !result.success){
+   throw new Error(result.error || 'ساخت حساب معلم انجام نشد.');
+  }
+
+  document.getElementById('newTeacherName').value='';
+  document.getElementById('newTeacherEmail').value='';
+  document.getElementById('newTeacherPassword').value='';
+
+  msg.textContent='حساب معلم «'+name+'» با موفقیت ساخته شد.';
+  await loadTeachers();
+
+ }catch(e){
+  msg.textContent='خطا: '+(e.message || 'ساخت حساب ناموفق بود');
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+/* فهرست معلمان */
+async function loadTeachers(){
+ const list=document.getElementById('teacherList');
+ const msg=document.getElementById('teacherCreateMessage');
+ const btn=document.getElementById('refreshTeachersButton');
+
+ btn.disabled=true;
+ list.innerHTML='<p class="notice">در حال دریافت فهرست معلمان...</p>';
+
+ try{
+  const {data,error}=await db
+   .from('profiles')
+   .select('id,full_name,created_at')
+   .eq('role','teacher')
+   .order('full_name');
+
+  if(error) throw error;
+
+  list.innerHTML='';
+
+  if(!data || !data.length){
+   list.innerHTML='<p class="notice">هنوز معلمی ثبت نشده است.</p>';
+   return;
+  }
+
+  const title=document.createElement('h4');
+  title.textContent='تعداد معلمان: '+data.length;
+  list.appendChild(title);
+
+  data.forEach((teacher,index)=>{
+   const card=document.createElement('div');
+   card.className='teacher-card';
+
+   const name=document.createElement('strong');
+   name.textContent=(index+1)+'. '+teacher.full_name;
+
+   const role=document.createElement('p');
+   role.textContent='نقش: معلم';
+
+   card.append(name,role);
+   list.appendChild(card);
+  });
+
+ }catch(e){
+  list.innerHTML='<p class="notice">خطا در دریافت فهرست: '+escapeExport(e.message)+'</p>';
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+/* کلاس‌ها */
 async function loadClasses(selectedId){
  const select=document.getElementById('classSelect');
  select.innerHTML='<option value="">در حال دریافت...</option>';
@@ -306,6 +525,7 @@ async function addClass(){
   input.value='';
   msg.textContent='کلاس «'+name+'» با موفقیت اضافه شد.';
   renderStudents();
+
  }catch(e){
   msg.textContent='خطا در ثبت کلاس: '+e.message;
  }finally{
@@ -313,6 +533,7 @@ async function addClass(){
  }
 }
 
+/* دانش‌آموزان */
 async function loadStudents(){
  const msg=document.getElementById('studentCount');
  const btn=document.getElementById('refreshStudentsButton');
@@ -330,6 +551,7 @@ async function loadStudents(){
 
   studentsCache=data || [];
   renderStudents();
+
  }catch(e){
   msg.textContent='خطا در دریافت دانش‌آموزان: '+e.message;
   document.getElementById('studentList').innerHTML='';
@@ -338,7 +560,6 @@ async function loadStudents(){
  }
 }
 
-/* نمایش جدول جداگانه برای هر کلاس */
 function renderStudents(){
  const list=document.getElementById('studentList');
  const count=document.getElementById('studentCount');
@@ -461,7 +682,6 @@ function renderStudents(){
 
    actionCell.append(save,toggle);
    tr.appendChild(actionCell);
-
    tbody.appendChild(tr);
   });
 
@@ -498,8 +718,8 @@ async function updateStudent(id,name,classId,button){
    .eq('id',id);
 
   if(error) throw error;
-
   await loadStudents();
+
  }catch(e){
   alert('خطا در ویرایش: '+e.message);
  }finally{
@@ -522,8 +742,8 @@ async function toggleStudent(id,active,button){
    .eq('id',id);
 
   if(error) throw error;
-
   await loadStudents();
+
  }catch(e){
   alert('خطا در تغییر وضعیت: '+e.message);
  }finally{
@@ -533,16 +753,19 @@ async function toggleStudent(id,active,button){
 
 async function adminLogout(){
  await db.auth.signOut();
+
  document.getElementById('adminPanel').classList.add('hidden');
  document.getElementById('adminLogin').classList.remove('hidden');
  document.getElementById('adminPassword').value='';
  document.getElementById('adminMessage').textContent='از حساب خارج شدید.';
  document.getElementById('studentRows').innerHTML='';
+ document.getElementById('teacherList').innerHTML='';
  studentsCache=[];
  document.getElementById('studentList').innerHTML='';
  document.getElementById('studentCount').textContent='برای نمایش فهرست وارد حساب مدیر شوید.';
 }
 
+/* ثبت دستی دانش‌آموز */
 function addStudentRow(){
  rowNumber++;
 
@@ -659,6 +882,7 @@ async function saveStudents(){
  }
 }
 
+/* ورود دانش‌آموز */
 async function studentLogin(){
  const name=document.getElementById('studentName').value.trim();
  const className=document.getElementById('studentClass').value.trim();
@@ -697,6 +921,7 @@ async function studentLogin(){
   sessionStorage.setItem('student_session_token',result.token);
   sessionStorage.setItem('student_session_expiry',result.expires_at);
   message.textContent='ورود موفق بود. بخش آزمون هنوز در حال راه‌اندازی است.';
+
  }catch(e){
   message.textContent='خطا: '+e.message;
  }finally{
@@ -704,6 +929,7 @@ async function studentLogin(){
  }
 }
 
+/* خروجی‌ها */
 function groupedStudents(){
  const groups={};
 
@@ -773,9 +999,9 @@ async function exportWord(){
  }
 
  const {
-  Document, Packer, Paragraph, Table, TableRow,
-  TableCell, WidthType, AlignmentType,
-  HeadingLevel, TextRun
+  Document,Packer,Paragraph,Table,TableRow,
+  TableCell,WidthType,AlignmentType,
+  HeadingLevel,TextRun
  }=window.docx;
 
  const children=[
@@ -822,9 +1048,7 @@ async function exportWord(){
   children.push(new Paragraph({text:''}));
  });
 
- const doc=new Document({
-  sections:[{children}]
- });
+ const doc=new Document({sections:[{children}]});
 
  try{
   const blob=await Packer.toBlob(doc);
@@ -841,6 +1065,7 @@ function exportPDF(){
  }
 
  const groups=groupedStudents();
+
  let html=`<!DOCTYPE html>
  <html lang="fa" dir="rtl">
  <head><meta charset="UTF-8">
