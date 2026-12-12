@@ -36,8 +36,6 @@ td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:right;font-size:13p
 .table-wrap{overflow:auto}
 .status{font-size:12px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534}
 footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
-
-/* اصلاح فاصله و چیدمان گزینه‌های چهارگزینه‌ای */
 .mc-option{
   border:1px solid #e2e8f0;
   border-radius:10px;
@@ -45,9 +43,7 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
   margin:12px 0;
   background:#f8fafc;
 }
-.mc-option input.optBody{
-  margin:8px 0 12px;
-}
+.mc-option input.optBody{margin:8px 0 12px}
 .mc-option .correct-label{
   display:flex;
   align-items:center;
@@ -62,7 +58,6 @@ footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
   width:auto;
   margin:0;
 }
-
 @media(max-width:600px){
  main{padding:8px}
  .card{padding:12px}
@@ -277,6 +272,9 @@ async function openQuestionEditor(role,examId,examTitle){
  <label>متن سؤال</label><textarea id="${role}QuestionBody" placeholder="متن سؤال را بنویس"></textarea>
  <label>نمره سؤال</label><input id="${role}QuestionPoints" type="number" min="0.1" step="0.1" value="1">
  <label>زمان اختصاصی سؤال (ثانیه، اختیاری)</label><input id="${role}QuestionTime" type="number" min="1" placeholder="خالی = بدون محدودیت جداگانه">
+ <label>تصویر سؤال (امکان انتخاب چند تصویر)</label>
+ <input id="${role}QuestionImages" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+ <p id="${role}ImageNames" class="notice">هنوز تصویری انتخاب نشده است.</p>
  <div id="${role}OptionFields"></div>
  <button class="primary" id="${role}SaveQuestion" onclick="saveQuestion('${role}','${examId}')">ثبت سؤال</button>
  <p id="${role}QuestionMessage" class="notice"></p></div>
@@ -284,7 +282,7 @@ async function openQuestionEditor(role,examId,examTitle){
  questionTypeChanged(role);await loadQuestions(role,examId);
 }
 
-/* نسخه اصلاح‌شده چیدمان گزینه‌های سؤال */
+/* اصلاح چیدمان گزینه‌های سؤال */
 function questionTypeChanged(role){
  const type=el(role+'QuestionType').value;
  const host=el(role+'OptionFields');
@@ -298,10 +296,7 @@ function questionTypeChanged(role){
     <label>گزینه ${i}</label>
     <input class="optBody" placeholder="متن گزینه ${i}">
     <label class="correct-label">
-      <input type="radio"
-        name="${role}CorrectOption"
-        value="${i-1}"
-        ${i===1?'checked':''}>
+      <input type="radio" name="${role}CorrectOption" value="${i-1}" ${i===1?'checked':''}>
       پاسخ صحیح این گزینه است
     </label>`;
    host.append(box);
@@ -321,13 +316,73 @@ function questionTypeChanged(role){
  }
 }
 
+/* آپلود امن تصاویر سؤال */
+async function uploadQuestionImages(examId,files){
+ if(!files.length)return [];
+
+ if(files.length>10){
+  throw Error('حداکثر ۱۰ تصویر برای هر سؤال انتخاب کن.');
+ }
+
+ const allowedTypes=['image/jpeg','image/png','image/webp','image/gif'];
+ const maxSize=8*1024*1024;
+
+ for(const file of files){
+  if(!allowedTypes.includes(file.type)){
+   throw Error('فقط تصاویر JPG، PNG، WEBP و GIF مجاز هستند.');
+  }
+  if(file.size>maxSize){
+   throw Error('حجم هر تصویر نباید بیشتر از ۸ مگابایت باشد.');
+  }
+ }
+
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+
+ const token=data.session?.access_token;
+ if(!token)throw Error('نشست ورود منقضی شده است.');
+
+ const paths=[];
+
+ for(const file of files){
+  const form=new FormData();
+  form.append('exam_id',examId);
+  form.append('file',file);
+
+  const response=await fetch(
+   SUPABASE_URL+'/functions/v1/upload-exam-image',
+   {
+    method:'POST',
+    headers:{
+     'apikey':SUPABASE_KEY,
+     'Authorization':'Bearer '+token
+    },
+    body:form
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw Error(result.error||'آپلود تصویر ناموفق بود.');
+  }
+
+  paths.push(result.path);
+ }
+
+ return paths;
+}
+
 async function saveQuestion(role,examId){
  const type=el(role+'QuestionType').value,body=el(role+'QuestionBody').value.trim(),points=Number(el(role+'QuestionPoints').value);
  const rawTime=el(role+'QuestionTime').value,time=rawTime?Number(rawTime):null,btn=el(role+'SaveQuestion');
+
  if(body.length<2){msg(role+'QuestionMessage','متن سؤال را وارد کن.');return}
  if(!Number.isFinite(points)||points<=0){msg(role+'QuestionMessage','نمره باید بیشتر از صفر باشد.');return}
  if(time!==null&&(!Number.isInteger(time)||time<1)){msg(role+'QuestionMessage','زمان سؤال باید عدد صحیح مثبت باشد.');return}
+
  let options=[];
+
  if(type==='multiple_choice'){
   const bodies=[...el(role+'OptionFields').querySelectorAll('.optBody')].map(x=>x.value.trim());
   const correct=el(role+'OptionFields').querySelector('input[type=radio]:checked');
@@ -337,41 +392,121 @@ async function saveQuestion(role,examId){
   const answer=el(role+'TrueFalse').value==='true';
   options=[{body:'درست',is_correct:answer},{body:'نادرست',is_correct:!answer}];
  }else if(type==='fill_blank'){
-  const answer=el(role+'BlankAnswer').value.trim();if(!answer){msg(role+'QuestionMessage','پاسخ صحیح را وارد کن.');return}
+  const answer=el(role+'BlankAnswer').value.trim();
+  if(!answer){msg(role+'QuestionMessage','پاسخ صحیح را وارد کن.');return}
   options=[{body:answer,is_correct:true}];
  }
- btn.disabled=true;msg(role+'QuestionMessage','در حال ثبت سؤال...');
+
+ btn.disabled=true;
+ msg(role+'QuestionMessage','در حال ثبت سؤال و آپلود تصاویر...');
+
  try{
+  const imageInput=el(role+'QuestionImages');
+  const files=[...(imageInput?.files||[])];
+
+  /* ابتدا تصاویر آپلود می‌شوند */
+  const imagePaths=await uploadQuestionImages(examId,files);
+
+  /* سپس سؤال با مسیر تصاویر ثبت می‌شود */
   const {data:question,error}=await db.from('questions').insert({
-   exam_id:examId,question_type:type,body,points,image_paths:[],position:await nextQuestionPosition(examId),time_limit_seconds:time
+   exam_id:examId,
+   question_type:type,
+   body,
+   points,
+   image_paths:imagePaths,
+   position:await nextQuestionPosition(examId),
+   time_limit_seconds:time
   }).select('id').single();
+
   if(error)throw error;
+
   if(options.length){
-   const rows=options.map((o,i)=>({question_id:question.id,body:o.body,image_path:null,is_correct:o.is_correct,position:i+1}));
-   const {error:optionError}=await db.from('options').insert(rows);if(optionError)throw optionError;
+   const rows=options.map((o,i)=>({
+    question_id:question.id,
+    body:o.body,
+    image_path:null,
+    is_correct:o.is_correct,
+    position:i+1
+   }));
+   const {error:optionError}=await db.from('options').insert(rows);
+   if(optionError)throw optionError;
   }
-  el(role+'QuestionBody').value='';el(role+'QuestionTime').value='';
-  msg(role+'QuestionMessage','سؤال با موفقیت ثبت شد.');questionTypeChanged(role);await loadQuestions(role,examId);
- }catch(e){msg(role+'QuestionMessage','خطا در ثبت سؤال: '+e.message)}
- finally{btn.disabled=false}
+
+  el(role+'QuestionBody').value='';
+  el(role+'QuestionTime').value='';
+  if(imageInput)imageInput.value='';
+
+  msg(role+'QuestionMessage','سؤال با موفقیت ثبت شد.');
+  msg(role+'ImageNames','هنوز تصویری انتخاب نشده است.');
+
+  questionTypeChanged(role);
+  await loadQuestions(role,examId);
+
+ }catch(e){
+  msg(role+'QuestionMessage','خطا در ثبت سؤال: '+e.message);
+ }finally{
+  btn.disabled=false;
+ }
 }
+
 async function nextQuestionPosition(examId){
  const {data,error}=await db.from('questions').select('position').eq('exam_id',examId).order('position',{ascending:false}).limit(1);
- if(error)throw error;return data&&data.length?(data[0].position||0)+1:1;
+ if(error)throw error;
+ return data&&data.length?(data[0].position||0)+1:1;
 }
+
 async function loadQuestions(role,examId){
- const host=el(role+'SavedQuestions');host.textContent='در حال دریافت...';
+ const host=el(role+'SavedQuestions');
+ host.textContent='در حال دریافت...';
+
  try{
-  const {data,error}=await db.from('questions').select('id,question_type,body,points,position').eq('exam_id',examId).order('position');
-  if(error)throw error;host.innerHTML='';
+  const {data,error}=await db.from('questions').select('id,question_type,body,points,position,image_paths').eq('exam_id',examId).order('position');
+  if(error)throw error;
+  host.innerHTML='';
+
   if(!data.length){host.textContent='هنوز سؤالی ثبت نشده است.';return}
+
   const labels={multiple_choice:'چهارگزینه‌ای',true_false:'درست/نادرست',fill_blank:'جای خالی',essay:'تشریحی'};
-  data.forEach((q,i)=>{const box=document.createElement('div');box.className='item';
-   const h=document.createElement('strong');h.textContent=(i+1)+'. '+(labels[q.question_type]||q.question_type)+' | '+q.points+' نمره';
-   const p=document.createElement('p');p.textContent=q.body;box.append(h,p);host.append(box);
+
+  data.forEach((q,i)=>{
+   const box=document.createElement('div');
+   box.className='item';
+
+   const h=document.createElement('strong');
+   h.textContent=(i+1)+'. '+(labels[q.question_type]||q.question_type)+' | '+q.points+' نمره';
+
+   const p=document.createElement('p');
+   p.textContent=q.body;
+
+   box.append(h,p);
+
+   if(q.image_paths&&q.image_paths.length){
+    const info=document.createElement('p');
+    info.textContent='تعداد تصاویر پیوست‌شده: '+q.image_paths.length;
+    box.append(info);
+   }
+
+   host.append(box);
   });
- }catch(e){host.textContent='خطا در دریافت سؤال‌ها: '+e.message}
+
+ }catch(e){
+  host.textContent='خطا در دریافت سؤال‌ها: '+e.message;
+ }
 }
+
+/* نمایش نام فایل‌های انتخاب‌شده */
+document.addEventListener('change',function(e){
+ if(e.target.matches('input[type="file"][id$="QuestionImages"]')){
+  const role=e.target.id.startsWith('admin')?'admin':'teacher';
+  const files=[...e.target.files];
+  msg(
+   role+'ImageNames',
+   files.length
+    ?files.map(f=>f.name).join('، ')
+    :'هنوز تصویری انتخاب نشده است.'
+  );
+ }
+});
 
 /* معلمان */
 async function createTeacher(){
@@ -461,4 +596,5 @@ async function adminLogout(){
  await db.auth.signOut();currentProfile=null;currentRole=null;el('adminPanel').classList.add('hidden');el('adminLogin').classList.remove('hidden');el('adminPassword').value='';el('studentRows').innerHTML='';el('teacherList').innerHTML='';el('studentList').innerHTML='';studentsCache=[];msg('adminMessage','از حساب خارج شدید.')
 }
 </script>
-</body></html>
+</body>
+</html>
