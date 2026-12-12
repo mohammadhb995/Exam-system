@@ -337,6 +337,7 @@ async function teacherLogout(){
 }
 
 /* ساخت حساب معلم توسط مدیر */
+
 async function createTeacher(){
  const name=document.getElementById('newTeacherName').value.trim();
  const username=document.getElementById('newTeacherUsername').value.trim().toLowerCase();
@@ -348,10 +349,12 @@ async function createTeacher(){
   msg.textContent='نام معلم را درست وارد کن.';
   return;
  }
+
  if(!/^[a-z0-9._-]{3,30}$/.test(username)){
-  msg.textContent='نام کاربری باید ۳ تا ۳۰ حرف انگلیسی، عدد یا علامت مجاز باشد.';
+  msg.textContent='نام کاربری باید ۳ تا ۳۰ حرف انگلیسی یا عدد باشد.';
   return;
  }
+
  if(password.length<8){
   msg.textContent='رمز عبور باید حداقل ۸ کاراکتر باشد.';
   return;
@@ -367,21 +370,25 @@ async function createTeacher(){
   const token=sessionData.session?.access_token;
   if(!token) throw new Error('نشست مدیر منقضی شده است. دوباره وارد شو.');
 
-  const response=await fetch(SUPABASE_URL+'/functions/v1/admin-create-teacher',{
-   method:'POST',
-   headers:{
-    'Content-Type':'application/json',
-    'apikey':SUPABASE_KEY,
-    'Authorization':'Bearer '+token
-   },
-   body:JSON.stringify({
-    full_name:name,
-    username:username,
-    password:password
-   })
-  });
+  const response=await fetch(
+   SUPABASE_URL+'/functions/v1/admin-create-teacher',
+   {
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json',
+     'apikey':SUPABASE_KEY,
+     'Authorization':'Bearer '+token
+    },
+    body:JSON.stringify({
+     full_name:name,
+     username:username,
+     password:password
+    })
+   }
+  );
 
   const result=await response.json();
+
   if(!response.ok || !result.success){
    throw new Error(result.error || 'ساخت حساب معلم انجام نشد.');
   }
